@@ -9,6 +9,11 @@ Checked on December 27, 2026, with version 2.0.0. The browser was headless Chrom
 
 
 
+
+## 2.14.1: lines that fit
+
+Every line an animal says was checked against the moment that sets it off. Ones that only made sense sometimes were replaced.
+
 ## 2.14.0: upbeat
 
 The animals sound thrilled about everything now, crashes included, and the tips, tutorial and puzzle notes cheer the player on. Text only; rides are the same as 2.13.0.

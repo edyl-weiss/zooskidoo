@@ -12,21 +12,22 @@ const KEPT = ['vMaster', 'vMusic', 'mute', 'music', 'reduced', 'reactions', 'con
 // Widths, strengths and snapping are fixed now, so only real choices are remembered.
 const pickOpt = o => Object.fromEntries(['mat', 'color', 'shape', 'prop', 'palm'].filter(k => k in o && !(k === 'shape' && o[k] === 'poly') && !(k === 'mat' && !MAT_LIST.includes(o[k])) && !(k === 'prop' && (!PROPS[o[k]] || PROPS[o[k]].old))).map(k => [k, o[k]]));
 export const DEFAULT_OPT = { mat: 'classic', decor: false, width: 6, str: {}, two: false, color: '#2f9447', opacity: 1, tex: 'crayon', sceneLayer: 'bg', smooth: 0.45, auto: true, pencilColor: '#4a4852', pencilWidth: 2.5, markerWidth: 12, eraseMode: 'rub', eraseSize: 26, eraseOnly: 'all', curve: 'quad', shape: 'curve', selMode: 'rect', snapEnds: true, connect: false, snapGrid: false, snapAngle: false, gridSize: 28, showGrid: false, showSides: true, rulers: false, mirror: false, mirrorX: 0, prop: 'ball', palm: false, trackpad: false, favs: ['#2f9447', '#7fb9e6', '#8a5a33', '#d8322c', '#efb810'], camSens: 1 };
-// What the animals yell. They are having the best day ever, even when they crash. Hardly any punctuation.
+// What the animals yell. Happy even when they crash, and hardly any punctuation.
+// Every line has to fit the moment: it should make sense to somebody who only sees that one second, for any of the six animals.
 const WORDS = {
-  land: ['oof hehe', 'ow my butt hehe', 'nailed it', 'plop!', 'i did it', 'did you see that', 'ta da!'],
-  crash: ['bonk!', 'ow my everything hehe', 'splat!', 'again again', 'oopsie', 'doink!', 'that was awesome', 'crash boom bang', 'i’m okay!'],
-  finish: ['i won i won', 'ta daaa!', 'we did it!', 'best ride ever', 'woohoo!'],
-  loop: ['wheeee!', 'loopy loop!', 'i saw my own tail', 'round and round', 'so dizzy hehe'],
-  flip: ['floop!', 'i did a flip', 'flippity flip', 'woohoo!'],
-  spring: ['boing!', 'sproing!', 'boingy boingy', 'boi oi oing', 'hello sky!'],
-  cannon: ['kaboom!', 'fwoomp!', 'pew pew', 'i’m a rocket'],
-  star: ['yoink!', 'ooh shiny', 'got it got it', 'twinkly!', 'mine mine mine'],
-  break: ['crunch!', 'smashy smash', 'hehe oops', 'i’m so strong'],
-  portal: ['bloop!', 'schloop!', 'magic!', 'that tickled hehe', 'peekaboo'],
-  hop: ['hup!', 'i’m okay!', 'boop!', 'up we go', 'all better'],
-  bell: ['ding ding!', 'dingaling', 'i rang it'],
-  jump: ['wheeee!', 'i can fly', 'la la la', 'look at me', 'i’m a bird'],
+  land: ['oof hehe', 'ow my butt hehe', 'nailed it', 'plop!', 'i landed it', 'did you see that', 'ta da!'], // came down from a long jump
+  crash: ['bonk!', 'ow my everything hehe', 'splat!', 'oopsie', 'crash boom bang', 'ouchie hehe', 'let’s try again', 'i fell over'], // the ride is over
+  finish: ['i won i won', 'ta daaa!', 'we did it!', 'best ride ever', 'i made it!'], // touched the flag
+  loop: ['wheeee!', 'loopy loop!', 'round and round', 'so dizzy hehe', 'i went all the way around'], // just finished a loop
+  flip: ['i did a flip', 'flippity flip', 'whoa a flip', 'woohoo!'], // turned all the way over in the air
+  spring: ['boing!', 'sproing!', 'boingy boingy', 'so bouncy'], // bounced off something springy
+  cannon: ['kaboom!', 'blast off!', 'fwoomp!', 'wheeee!'], // shot out of the cannon
+  star: ['yoink!', 'ooh shiny', 'i got a star', 'so sparkly'], // picked up a star
+  break: ['crunch!', 'smashy smash', 'i broke it hehe', 'i’m so strong'], // went through a wall
+  portal: ['bloop!', 'schloop!', 'magic!', 'peekaboo'], // popped out somewhere else
+  hop: ['hup!', 'i’m okay!', 'back up i go', 'all better'], // tipped over and hopped back up
+  bell: ['ding ding!', 'dingaling', 'ding dong'], // the ball can ring it too
+  jump: ['wheeee!', 'i’m flying', 'look how high', 'whoosh!'], // took off really fast
 };
 export class Game {
   constructor(canvas) {
