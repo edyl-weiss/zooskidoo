@@ -17,8 +17,8 @@ export const isTrack = it => it.kind === 'stroke' && it.mat !== 'scenery';
 export const isPhysical = it => isTrack(it) || (it.kind === 'prop' && PROPS[it.type].g !== 'stickers');
 
 export function validate(raw) {
-  if (!raw || typeof raw !== 'object') throw new Error('Hmm, that file isn’t a Zoo Skidoo page!'); if (raw.app && raw.app !== 'after-class') throw new Error('That file is from some other app!');
-  const p = raw.project || raw; if (!Array.isArray(p.items)) throw new Error('Aww, there aren’t any drawings in that file!'); if ((p.v || 0) > SCHEMA) throw new Error('That page is from a newer Zoo Skidoo than this one. It’s from the future!');
+  if (!raw || typeof raw !== 'object') throw new Error('Hmm, that file isn’t a Zoo Skidoo page.'); if (raw.app && raw.app !== 'after-class') throw new Error('Hmm, that file is from some other app.');
+  const p = raw.project || raw; if (!Array.isArray(p.items)) throw new Error('There aren’t any drawings in there!'); if ((p.v || 0) > SCHEMA) throw new Error('That page is from a newer Zoo Skidoo. It’s from the future!');
   const num = (v, d, a = -1e7, b = 1e7) => Number.isFinite(+v) && v !== null ? clamp(+v, a, b) : d, str = (v, d = '', n = 200) => typeof v === 'string' ? v.slice(0, n) : d, hex = v => /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null, seen = new Set(), items = [];
   p.items.slice(0, 60000).forEach((i, n) => {
     if (!i || typeof i !== 'object') return; let id = str(i.id, '', 60) || uid(); if (seen.has(id)) id = uid(); seen.add(id); const base = { id, z: num(i.z, n), layer: ['bg', 'track', 'fg'].includes(i.layer) ? i.layer : 'track', group: str(i.group, '', 60) || null, locked: !!i.locked, seed: Math.floor(num(i.seed, 1, 0, 1e9)) }; const an = cleanAnim(i.anim); if (an) base.anim = an;

@@ -5,6 +5,16 @@ Checked on December 27, 2026, with version 2.0.0. The browser was headless Chrom
 
 
 
+
+
+## 2.12.0: a kid again
+
+The game talks like a real kid explaining it: excited, plain spelling, no shouting in capitals. Only the sound effects and what the animals mutter are aloof and goofy; there are more of them now. Nothing about the rides or puzzles changed.
+
+## 2.11.0: calmer words
+
+All text rewritten: menus, tips, tutorial, puzzles, examples, words written on pages, messages and the optional online parts. Fewer capitals and exclamation marks, a drier sense of humor. Rules, track shapes and scoring did not change, and stickers earned earlier carry over. Read in place in headless Chromium at 1280x800 and 390x844.
+
 ## 2.10.0: fewer things, better explained
 
 Taken out: the quiet page, three crayons (Ice, Breakaway, Charcoal), the pencil, marker, curve and measuring tools, the timeline, single steps, flight guessing, showcase, the speed readout, classroom noises, key changing, chapters, favorites and sorting in the notebook, picture cropping, wide ruled paper and the checkpoint toy. Added: a live ride and instructions for each crayon, and a tip for each toy that does something.
