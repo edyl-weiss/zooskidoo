@@ -1,0 +1,41 @@
+@font-face{font-family:"Gochi Hand";src:url(../assets/fonts/gochi-hand-latin-400-normal.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Patrick Hand";src:url(../assets/fonts/patrick-hand-latin-400-normal.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700}
+:root{--ui:1;--ts:1;--ink:#37353d;--soft:#6a6672;--paper:#fbf8ee;--blue:#2c62c9;--red:#d8322c;--yellow:#ffe15c;--wood:#e3b469;--denim:#3f5579;--head:"Gochi Hand","Patrick Hand",cursive;--hand:"Patrick Hand","Comic Sans MS",cursive;--plain:"Atkinson Hyperlegible",Verdana,sans-serif;--wob:14px 9px 16px 8px/9px 15px 8px 14px;--sh:0 1px 1px rgba(60,40,15,.28),0 5px 9px rgba(60,40,15,.2);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#c8904f;color:var(--ink);font:calc(17px*var(--ts))/1.35 var(--hand);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body.plain{--head:var(--plain);--hand:var(--plain);font-size:calc(15px*var(--ts))}
+canvas#page{position:fixed;inset:0;display:block}
+body.menu canvas#page,body.menu .ui{visibility:hidden}
+#boot{position:fixed;inset:0;display:grid;place-items:center;font:28px var(--hand);z-index:90;background:#c8904f;color:#3b2410}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.32;cursor:default}
+input,textarea{-webkit-user-select:text;user-select:text}
+h1,h2,h3,p{margin:0;font-weight:400}h1,h2{font-family:var(--head);line-height:1.05}
+:focus{outline:none}:focus-visible{outline:2.5px dashed var(--red);outline-offset:2px}
+.ic{display:inline-grid;place-items:center;flex:none}.ic svg{display:block}
+/* controls shared by the sticky note and the sheets */
+.sl{display:block;margin:.55em 0 .2em}.sl>span{display:flex;justify-content:space-between;gap:8px}.sl output{font-family:var(--plain);font-size:.8em;color:var(--soft)}
+.sl input{-webkit-appearance:none;appearance:none;width:100%;height:26px;margin:0;background:none;cursor:pointer;--p:50%}
+.sl input::-webkit-slider-runnable-track{height:5px;border-radius:3px 5px 2px 4px;background:linear-gradient(90deg,var(--ink) var(--p),rgba(55,53,61,.28) var(--p))}
+.sl input::-moz-range-track{height:5px;border-radius:3px 5px 2px 4px;background:linear-gradient(90deg,var(--ink) var(--p),rgba(55,53,61,.28) var(--p))}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:23px;margin-top:-9px;border:1.6px solid var(--ink);border-radius:5px 5px 7px 7px/4px 4px 11px 11px;background:linear-gradient(180deg,#fff5 0 30%,#0001 30% 36%,#fff0 36%),var(--red);transform:rotate(3deg)}
+.sl input::-moz-range-thumb{width:12px;height:20px;border:1.6px solid var(--ink);border-radius:5px 5px 7px 7px/4px 4px 11px 11px;background:var(--red)}
+.ck{display:flex;align-items:center;gap:9px;margin:.42em 0;cursor:pointer;min-height:28px}.ck input{position:absolute;opacity:0;width:1px;height:1px}
+.ck i{flex:none;width:20px;height:19px;border:1.8px solid var(--ink);border-radius:3px 5px 4px 6px;transform:rotate(-1.5deg);background:#fff8}.ck svg{width:25px;margin:-6px 0 0 0;color:var(--blue);display:none}.ck input:checked+i svg{display:block}.ck input:focus-visible+i{outline:2.5px dashed var(--red);outline-offset:2px}
+.ch{display:flex;flex-wrap:wrap;gap:5px 6px;margin:.4em 0}.ch button{padding:.22em .62em;border:1.6px solid transparent;border-radius:var(--wob);background:rgba(255,255,255,.42)}.ch button:hover{border-color:rgba(55,53,61,.4)}.ch button.on{background:var(--ink);color:#fffdf4}
+.acts{display:flex;flex-wrap:wrap;gap:7px;margin:.6em 0}.acts.end{justify-content:flex-end;margin-top:1.2em}
+.acts button,.file{display:inline-flex;align-items:center;gap:6px;padding:.32em .75em;border:1.7px solid var(--ink);border-radius:var(--wob);background:#fffdf5;cursor:pointer;min-height:34px}.acts button:hover,.file:hover{background:#fff3b8}.acts button:active{transform:translateY(1.5px) rotate(-.6deg)}
+.acts button.go{background:var(--blue);color:#fff;border-color:#1b3f88}.acts button.go:hover{background:#3a72dc}.acts button.del{color:#a81f1a;border-color:#a81f1a}.acts button.go.del{background:var(--red);color:#fff}
+.tx{display:block;margin:.5em 0}.tx input,.tx textarea,.bar input,.layers input{width:100%;padding:.32em .5em;border:0;border-bottom:1.8px solid var(--ink);background:rgba(255,255,255,.5);border-radius:3px;resize:vertical;font-size:max(16px,1em)}.sheet textarea{border:1.7px solid var(--ink);border-radius:6px 3px 7px 4px;font-family:var(--plain);font-size:16px;width:100%;padding:.4em}
+.file input{position:absolute;opacity:0;width:1px;height:1px}.warn{color:#a81f1a;min-height:1.3em}
+.tip{color:var(--soft);font-size:.93em}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(27px,1fr));gap:5px;margin:.5em 0}.sw button{height:27px;border-radius:46% 54% 50% 50%/52% 48% 54% 46%;background:radial-gradient(circle at 34% 30%,#fff6,#fff0 45%),var(--c);border:1.6px solid rgba(40,36,44,.55)}.sw button.on{outline:2.6px solid var(--ink);outline-offset:2px}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--c);vertical-align:-3px;border:1.5px solid var(--ink)}
+.toasts{position:fixed;left:50%;bottom:calc(112px*var(--ui));transform:translateX(-50%);z-index:60;pointer-events:none;width:max-content;max-width:88vw}.toasts div{padding:.42em 1em;background:#fffdf3;border-radius:2px;box-shadow:var(--sh);transform:rotate(-.7deg);transition:opacity .3s,transform .3s;animation:pop .22s}.toasts .out{opacity:0;transform:translateY(8px)}
+.tooltip{position:fixed;left:0;top:0;z-index:80;pointer-events:none;opacity:0;padding:.18em .62em;background:#fffdf3;color:var(--ink);border:1.5px solid var(--ink);border-radius:var(--wob);transition:opacity .12s;max-width:270px;font-size:.95em}.tooltip.on{opacity:1}
+@keyframes pop{from{opacity:0;transform:translateY(10px) rotate(1.5deg)}}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

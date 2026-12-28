@@ -1,0 +1,76 @@
+# Verification report
+
+Checked on December 27, 2026, with version 2.0.0. The browser was headless Chromium on Linux with no graphics card and two processor cores. The server ran on the same machine.
+
+## Version 2.4.0, new puzzles
+
+All 25 puzzles are new. Automated tests ride every known answer (59 in total, in `src/content/answers.js`), check that each puzzle has at least two answers that use different ideas, check that each bonus star can be won, and check that joining two ends with one straight line never wins in any crayon the puzzle allows. Winning, repeat wins, new ways, bonus stars, hints and wet paint were checked in headless Chromium. Difficulty was ordered by how often random tries of a known idea succeed. No children or other people have play-tested them.
+
+## Version 2.3.1, asking first
+
+The popup was checked in headless Chromium at both sizes: yes opens the tutorial, no opens the first page and does not ask again, and closing it stays on the menu and asks again next time.
+
+## Version 2.3.0, the new tutorial
+
+A script played the whole tutorial in headless Chromium at 1280 by 800 and at 390 by 844, using a simulated mouse, not real fingers. It covered a half-finished line, a crash and retry, a line drawn backwards, the red ramp, finishing, skipping, and opening it again from How to Play. Automated tests also ride 40 wobbly versions of the traced lines. All 90 automated tests pass.
+
+## Version 2.2.0, the kid's voice
+
+The writing changed, page handwriting became wobbly, and nothing in the physics did. All 87 automated tests pass. The first page, all six examples, the puzzle list and the help pages were looked at in headless Chromium at 1280 by 800.
+
+## Version 2.1.0, the simpler one
+
+Checked again in headless Chromium after the settings note was replaced by the small tray: drawing, picking colors, placing toys, typing handwriting, making a drawing move, rider buttons, and a phone-sized touch layout. The editor checks below were also run again. The sharing checks were not, since that code did not change. Four puzzle answers (2-4, 4-5, 4-6, 5-3) were redrawn so none needs a strength setting, and all 26 still pass.
+
+## Automated tests
+
+`npm test`: 87 pass, 0 fail. They cover physics, several riders, prediction, the editor, all 26 puzzle solutions, all six examples, and the server.
+
+## Checks from the brief
+
+| Check | Result |
+|---|---|
+| 1. Draw, undo, reopen at several zooms | Pass. At 25%, 100% and 400% the line lands within 1.5 screen pixels of the pointer. Undo and redo restore the page exactly. The geometry is identical after a reload. Erasing, reversing and transforms are covered by automated tests. |
+| 2. Ground, seams, loops, landings, ragdolls, materials, repeats | Pass in automated tests. Runs repeat exactly, and jumping to a time gives the same state as playing to it. |
+| 3. Predicted and actual contact | Pass. On a jump and on a moving platform, the predicted landing step and place equal the real ones. Looking ahead leaves the live ride unchanged, both in tests and on the page. |
+| 4. Relay with outfits and triggers | Pass. Seven jumps back and forth gave the same riders, scarves, sleds and toys as playing straight through. The movie file was 17.8 seconds for a 17.3 second ride. See the movie note below. |
+| 5. Offline, publish, versions, links | Pass, 32 of 32 browser checks together with check 6. These include saving and reopening with no connection, a failed upload that says nothing was shared, a retry, the QR code decoded back to the exact link, an anonymous visitor whose own draft stayed untouched, frozen old versions, restoring a version, private pages, and link changes. |
+| 6. Board and moderation with separate accounts | Pass. A maker, a visitor and a moderator used separate browsers. Hearts, stickers, comments, follows, search, reports, takedown and appeal all worked. Pictures of private and removed pages were refused when fetched directly. |
+| 7. Keyboard, touch, resize, long use, examples | Pass where tested. The menu works by keyboard. A 390 by 844 touch layout does not overflow. Memory held at 13.4 MB across 18 opened and ridden pages. Every example plays on the page. |
+
+## Problems found and fixed during these checks
+
+- Movies and Showcase showed the dashed trail from the last ride. They no longer do.
+- Sharing with no connection asked for a sign-in. It now says there is no connection.
+- Comments could hold links. Links and email addresses are now refused in public words.
+- On phones, the Help button was cut off in the top bar.
+
+## Known limits
+
+- The examples ran at 21 to 28 frames a second here, drawing on the processor alone. The brief's 60 frames a second has not been confirmed on a real computer or phone.
+- Movies are filmed live. On an overloaded machine they run long: one filmed during other work came out at 19.6 seconds for the same 17.3 second ride.
+- Password reset does not exist, because the server has no email.
+- The word filter is a short list and will miss things.
+
+## Not checked
+
+- Firefox, Safari, Edge, and any real phone, tablet or stylus.
+- The sound, by ear.
+- The share menu that phones provide, and scanning the QR code with a real camera.
+- Screen readers.
+- A real deployment: https, a proxy, the Docker image, backups, or heavy traffic.
+- A game and server on different addresses.
+
+## 2.5.0: animals in cardboard boxes, fun lines
+
+- The rider is now one of six animals (fox, dog, cat, mouse, bird, fish) in a cardboard box. This is drawing only: the physics files are unchanged and every stored puzzle answer still passes.
+- The pick is remembered and used for new pages, puzzles, the tutorial, the Continue page and older pages. Human hair, clothes, Draw Your Own and saved characters are gone from the screens; old pages open with an animal instead.
+- The shape tool is now nine fun lines: curve, hill, wavy, zigzag, stairs, loop, curly, circle and spiral. A test draws each in six directions and rides seven of them.
+- Fixed: two example tracks named a motion that did not exist, which stopped the page from drawing. A test now checks every motion name.
+- Checked in headless Chromium at 1280x800 and 390x844: all six animals sitting, jumping, landing and crashed; the picker from the cover, the first-time popup and the rider's tray; the tutorial from start to finish.
+- Not checked: real phones, Safari, Firefox.
+
+## 2.5.1: now called Zoo Skidoo
+
+- New name on the cover, logo, browser tab, installed app, messages and file names. Older sections here use the old name, After Class.
+- The saved-pages database, page file tag and server header keep their old internal ids on purpose, so existing pages and exported files still open.

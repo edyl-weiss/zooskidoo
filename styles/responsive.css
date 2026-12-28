@@ -1,0 +1,12 @@
+@media(max-height:760px){.case{top:56px}.pocket{padding-top:7px;padding-bottom:4px}.pocket .tb{height:33px}.cr{height:23px}.cr>svg{height:23px}.cbox{margin-top:6px;padding-bottom:4px}.mi{top:2.5px}}
+@media(max-height:600px){.case{transform:scale(calc(var(--ui)*.82));top:50px}}
+@media(max-width:1000px){.row .opt{display:none}}
+@media(max-width:760px){
+.logo span{display:none}.top{gap:4px;left:4px;top:4px}.scrap{padding:0 2px}.scrap .tb{width:37px}.tray{bottom:72px;max-width:none;width:max-content;max-width:calc(100vw - 16px);padding:7px 8px}.tray .sw{gap:6px}.tacts button{padding:.1em .5em}.hastray .corner{bottom:calc(76px + var(--tray))}.case{top:58px}.ruler{bottom:6px}.row{padding:13px 8px 4px;gap:0}.div{margin:0 2px}.speed button{width:28px}.corner{bottom:76px;right:10px}.challenge .goals{top:52px;font-size:.94em}.challenge.caseshut .goals{left:50%}.timeline{bottom:74px}.sheet>header{padding-left:50px}.sheet{background-position:-10px 0,-10px 0,-10px 0,-14px 0,0 0,0 0}.sbody{padding:4px 14px 20px 44px}.steps{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}.steps img{max-width:260px}.toasts{bottom:88px}
+}
+@media(pointer:coarse){.pocket .tb{height:42px}.tb{min-width:38px;min-height:42px}.cr{height:29px}.cr>svg{height:29px}}
+@media(max-width:520px){.mlist{left:12%;right:4%}.mlist button{font-size:1.12em;padding:.25em .3em;white-space:nowrap}.mlist .big{font-size:1.75em}.mlist .two{font-size:1.4em}}
+@media(max-width:760px){.scrap .opt2{display:none}}
+@media(max-width:400px){.scrap .tb{width:33px;min-width:33px}}
+@media(min-width:761px){.challenge .goals{left:auto;right:14px;transform:rotate(.4deg)}}
+@media(max-width:760px){.talk{font-size:calc(21px*var(--ts));top:10px;gap:10px;padding:8px 12px 8px 8px}.talk canvas{width:84px;height:72px}.l-crayons .case{display:none}}

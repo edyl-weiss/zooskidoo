@@ -1,0 +1,3 @@
+export const defaultLayers = () => [{ id: 'bg', name: 'Behind', hidden: false, locked: false }, { id: 'track', name: 'Tracks', hidden: false, locked: false }, { id: 'fg', name: 'In front', hidden: false, locked: false }];
+export const patchLayer = (doc, id, patch, label) => doc.apply(label, [], { layers: doc.p.layers.map(l => l.id === id ? { ...l, ...patch } : l) });
+export function moveLayer(doc, id, d) { const a = doc.p.layers.slice(), i = a.findIndex(l => l.id === id), j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; doc.apply('Reorder layers', [], { layers: a }); }

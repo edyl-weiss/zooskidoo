@@ -1,0 +1,12 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { PhysicsEngine } from '../src/physics/PhysicsEngine.js'; import { Recorder } from '../src/physics/Recorder.js'; import { predict } from '../src/prediction/Predictor.js'; import { pen, prop } from '../src/content/builder.js';
+const all = g => { let r; do r = g.next(); while (!r.done); return r.value; };
+// Ride for real and write down the same facts the prediction claims.
+const ride = (it, R, k, n) => { const s = new PhysicsEngine(it, R), o = { lands: [], crash: 0 }; let up = false; for (let i = 0; i < n; i++) { s.step(); if (s.riders[k].S.air === 14) up = true; for (const e of s.events) if (e.rider === k) { if (e.type === 'land' && up) o.lands.push([e.step, e.x, e.y]); if (e.type === 'crash' && !o.crash) o.crash = e.step; } } return o; };
+const jump = [...pen(-60, 0).ease(700, 330).line(60, -30).end(), ...pen(1060, 420).line(900, 260).line(700, 0).end()];
+test('jump: predicted landing is the real landing, to the step', () => { const p = all(predict(new PhysicsEngine(jump, { x: 0, y: -3 }), 0)), r = ride(jump, { x: 0, y: -3 }, 0, 900); assert.ok(p.launch && p.lands.length && r.lands.length); assert.deepEqual([p.lands[0].step, p.lands[0].x, p.lands[0].y], r.lands[0]); assert.equal(p.crash?.step || 0, r.crash); });
+test('moving platform: predicted contact matches too, also from the middle of a ride', () => {
+  const it = [...pen(-60, 0).ease(700, 330).line(60, -30).end(), prop('mover', 1150, 420, { size: 2.4, str: 1, dir: 0, range: 120 }), ...pen(1300, 700).line(1200, 300).end()], R = { x: 0, y: -3 }, r = ride(it, R, 0, 900), p = all(predict(new PhysicsEngine(it, R), 0)); assert.ok(p.lands.length); assert.deepEqual([p.lands[0].step, p.lands[0].x], r.lands[0].slice(0, 2));
+  const rec = new Recorder(it, [{ ...R, id: 'a' }]); for (let i = 0; i < 150; i++) rec.advance(); const snap = rec.sim.snapshot(), copy = new PhysicsEngine(it, [{ ...R, id: 'a' }]); copy.restore(snap); const q = all(predict(copy, 0)); assert.equal(q.lands[0].step, r.lands[0][0]);
+});
+test('looking ahead never touches the live ride', () => { const a = new Recorder(jump, [{ id: 'a', x: 0, y: -3 }]), b = new Recorder(jump, [{ id: 'a', x: 0, y: -3 }]); for (let i = 0; i < 400; i++) { a.advance(); b.advance(); if (i % 40 === 0) { const c = new PhysicsEngine(jump, [{ id: 'a', x: 0, y: -3 }]); c.restore(b.sim.snapshot()); all(predict(c, 0, 2)); } } assert.deepEqual([...a.sim.x], [...b.sim.x]); assert.deepEqual([...a.sim.y], [...b.sim.y]); });

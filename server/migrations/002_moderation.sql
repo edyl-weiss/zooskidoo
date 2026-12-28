@@ -1,0 +1,5 @@
+CREATE TABLE reports (id INTEGER PRIMARY KEY, reporter INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL CHECK (kind IN ('course','comment')), target INTEGER NOT NULL, reason TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','kept','removed')), created INTEGER NOT NULL, UNIQUE (reporter, kind, target));
+CREATE INDEX reports_open ON reports(status, created);
+CREATE TABLE appeals (id INTEGER PRIMARY KEY, course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','granted','denied')), created INTEGER NOT NULL);
+CREATE UNIQUE INDEX appeals_one_open ON appeals(course_id) WHERE status = 'open';
+CREATE TABLE mod_log (id INTEGER PRIMARY KEY, mod_id INTEGER NOT NULL, action TEXT NOT NULL, kind TEXT NOT NULL, target INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL);

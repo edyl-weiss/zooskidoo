@@ -1,0 +1,4 @@
+// Tiny static server for local play: node serve.mjs [folder] [port]
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join, normalize } from 'node:path';
+const root = process.argv[2] || '.', port = +(process.argv[3] || 8080), T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json' };
+createServer(async (q, r) => { let p = normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^(\.\.[/\\])+/, ''); if (p.endsWith('/')) p += 'index.html'; try { const b = await readFile(join(root, p)); r.writeHead(200, { 'content-type': T[extname(p)] || 'application/octet-stream', 'cache-control': 'no-cache' }); r.end(b); } catch { r.writeHead(404); r.end('Not found'); } }).listen(port, '127.0.0.1', () => console.log(`Zoo Skidoo is at http://localhost:${port}`));

@@ -1,0 +1,45 @@
+import { uid, hyp, union, inPoly, distToPath, simplify, reversePts, hit, newSeed, clamp } from '../util.js';
+import { itemBox, isTrack } from './Document.js';
+import { shapePts } from './DrawingManager.js';
+import { MATERIALS } from '../config.js';
+export class SelectionManager {
+  constructor(g) { this.g = g; this.ids = new Set(); this.start = false; this.xf = null; this.clip = []; this.nodes = false; this.node = -1; this.lasso = null; this.rect = null; }
+  get items() { return [...this.ids].map(i => this.g.doc.map.get(i)).filter(Boolean); }
+  get size() { return this.ids.size; }
+  set(ids, add) { if (!add) this.ids.clear(); for (const i of ids) this.ids.add(i); for (const i of [...this.ids]) { const g = this.g.doc.map.get(i)?.group; if (g) for (const q of this.g.doc.list) if (q.group === g) this.ids.add(q.id); } this.start = false; this.nodes = false; this.node = -1; this.g.ui?.refresh(); }
+  clear() { if (!this.ids.size && !this.start) return; this.ids.clear(); this.start = this.nodes = false; this.g.ui?.refresh(); }
+  prune() { let c = false; for (const i of this.ids) if (!this.g.doc.map.has(i)) { this.ids.delete(i); c = true; } return c; }
+  box() { let b = null; for (const i of this.items) b = union(b, itemBox(i)); return b; }
+  pick(x, y) { const t = 7 / this.g.cam.z, d = this.g.doc; for (let k = d.list.length - 1; k >= 0; k--) { const it = d.list[k]; if (d.layer(it.layer).hidden || d.layer(it.layer).locked) continue; const b = itemBox(it); if (x < b.x0 - t || x > b.x1 + t || y < b.y0 - t || y > b.y1 + t) continue; if (it.kind === 'prop') return it; if (it.fill ? inPoly(it.pts, x, y) : distToPath(it.pts, x, y) < it.width / 2 + t) return it; } return null; }
+  inRect(r) { const d = this.g.doc; return d.list.filter(it => { if (d.layer(it.layer).hidden || d.layer(it.layer).locked || !hit(itemBox(it), r)) return false; if (it.kind === 'prop') return true; for (let i = 0; i < it.pts.length; i += 3) if (it.pts[i] >= r.x0 && it.pts[i] <= r.x1 && it.pts[i + 1] >= r.y0 && it.pts[i + 1] <= r.y1) return true; for (let i = 3; i < it.pts.length; i += 3) { const a = Math.max(Math.min(it.pts[i], it.pts[i - 3]), r.x0), b = Math.min(Math.max(it.pts[i], it.pts[i - 3]), r.x1), c = Math.max(Math.min(it.pts[i + 1], it.pts[i - 2]), r.y0), e = Math.min(Math.max(it.pts[i + 1], it.pts[i - 2]), r.y1); if (a <= b && c <= e) return true; } return false; }).map(i => i.id); }
+  inLasso(p) { const d = this.g.doc; return d.list.filter(it => { if (d.layer(it.layer).hidden || d.layer(it.layer).locked) return false; if (it.kind === 'prop') { const b = itemBox(it); return inPoly(p, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, 2); } let n = 0; for (let i = 0; i < it.pts.length; i += 3) if (inPoly(p, it.pts[i], it.pts[i + 1], 2)) n++; return n > it.pts.length / 6; }).map(i => i.id); }
+  // handles in screen space around the selection
+  handles() { const b = this.box(); if (!b) return []; const c = this.g.cam, [x0, y0] = c.toScreen(b.x0, b.y0), [x1, y1] = c.toScreen(b.x1, b.y1), p = 8, mx = (x0 + x1) / 2; return [{ k: 'nw', x: x0 - p, y: y0 - p }, { k: 'ne', x: x1 + p, y: y0 - p }, { k: 'se', x: x1 + p, y: y1 + p }, { k: 'sw', x: x0 - p, y: y1 + p }, { k: 'rot', x: mx, y: y0 - p - 30 }]; }
+  // transform = {ox,oy pivot, s scale, a angle, dx,dy}
+  apply(it, t) {
+    const c = Math.cos(t.a) * t.s, s = Math.sin(t.a) * t.s, f = (x, y) => [t.ox + (x - t.ox) * c - (y - t.oy) * s + t.dx, t.oy + (x - t.ox) * s + (y - t.oy) * c + t.dy]; let anim = it.anim; if (anim) { const g = (p, o = []) => { for (let i = 0; i < p.length; i += 2) o.push(...f(p[i], p[i + 1])); return o; }, m = f(anim.x, anim.y); anim = { ...anim, pivot: anim.pivot && f(...anim.pivot), x: m[0], y: m[1], path: g(anim.path) }; } const A = anim ? { anim } : null; if (it.kind === 'prop') { const [x, y] = f(it.x, it.y); return { ...it, ...A, x, y, rot: it.type === 'sun' ? it.rot : it.rot + t.a, size: clamp(it.size * t.s, 0.2, 6) }; }
+    const pts = it.pts.slice(); for (let i = 0; i < pts.length; i += 3) { const q = f(pts[i], pts[i + 1]); pts[i] = Math.round(q[0] * 100) / 100; pts[i + 1] = Math.round(q[1] * 100) / 100; } let cut = it.cut; if (cut) { cut = cut.slice(); for (let i = 0; i < cut.length; i += 3) { const q = f(cut[i], cut[i + 1]); cut[i] = q[0]; cut[i + 1] = q[1]; cut[i + 2] *= t.s; } } let ctrl = it.ctrl; if (ctrl) { if (t.a && (ctrl.t === 'ellipse' || ctrl.t === 'rect')) ctrl = null; else { const p = []; for (let i = 0; i < ctrl.p.length; i += 2) p.push(...f(ctrl.p[i], ctrl.p[i + 1])); ctrl = { t: ctrl.t, p }; } } return { ...it, ...A, pts, ctrl, cut, width: clamp(it.width * t.s, 1, 100) };
+  }
+  commitXf(label) { const t = this.xf; this.xf = null; if (!t || (!t.dx && !t.dy && !t.a && t.s === 1)) return this.g.render.refreshHidden(); const ch = this.items.filter(i => !i.locked).map(i => [i.id, this.apply(i, t)]); this.g.render.refreshHidden(); this.g.doc.apply(label, ch); this.g.ui.refresh(); }
+  edit(label, fn) { const ch = []; for (const i of this.items) { if (i.locked && !label.includes('ock')) continue; const n = fn(i); if (n) ch.push([i.id, n]); } if (ch.length) this.g.doc.apply(label, ch); this.g.ui.refresh(); return ch.length; }
+  remove() { const n = this.items.filter(i => !i.locked); if (!n.length) return this.size && this.g.toast('Hey, that one’s stuck!'); this.g.doc.apply('Delete', n.map(i => [i.id, null])); this.clear(); }
+  reverse() { const n = this.edit('Reverse direction', i => i.kind === 'stroke' ? { ...i, pts: reversePts(i.pts), ctrl: i.ctrl && ['line', 'quad', 'cubic', 'poly'].includes(i.ctrl.t) ? { t: i.ctrl.t, p: revPairs(i.ctrl.p) } : null, off: i.off || 0 } : null); if (!n) this.g.toast('Grab a track first! Then I can flip it!'); }
+  material(m) { this.edit('Change crayon', i => i.kind === 'stroke' && !i.fill ? { ...i, mat: m, layer: m === 'scenery' ? (i.layer === 'track' ? 'bg' : i.layer) : 'track', color: m === 'scenery' ? i.color || MATERIALS[i.mat]?.color : null, tex: m === 'charcoal' ? 'charcoal' : i.tex === 'charcoal' || m !== 'scenery' ? 'crayon' : i.tex, opacity: m === 'scenery' ? i.opacity : 1 } : null); }
+  copy() { this.clip = this.items; if (this.clip.length) this.g.toast(this.clip.length === 1 ? 'Copied it!' : 'Copied ' + this.clip.length + ' things!'); }
+  paste(items = this.clip, dx = 24, dy = 24, at) {
+    if (!items.length) return; if (at) { let b = null; for (const i of items) b = union(b, itemBox(i)); dx = at[0] - (b.x0 + b.x1) / 2; dy = at[1] - (b.y0 + b.y1) / 2; } const gm = new Map(), ch = items.map(i => { const n = this.apply(i, { ox: 0, oy: 0, s: 1, a: 0, dx, dy }); n.id = uid(i.kind[0]); n.z = undefined; n.locked = false; n.seed = newSeed(); if (n.group) { if (!gm.has(n.group)) gm.set(n.group, uid('g')); n.group = gm.get(n.group); } if (n.anim) { const q = 'a' + n.anim.id; if (!gm.has(q)) gm.set(q, uid('a')); n.anim = { ...n.anim, id: gm.get(q) }; } return [n.id, n]; }); this.g.doc.apply('Paste', ch); this.set(ch.map(c => c[0]));
+  }
+  group() { if (this.size < 2) return this.g.toast('You need at least two things to make a group!'); const id = uid('g'); this.edit('Group', i => ({ ...i, group: id })); }
+  ungroup() { this.edit('Ungroup', i => i.group ? { ...i, group: null } : null); }
+  lock(v) { this.edit(v ? 'Lock' : 'Unlock', i => ({ ...i, locked: v })); }
+  order(d) { const L = this.g.doc.list, z = d > 0 ? L[L.length - 1].z + 1 : L[0].z - this.size - 1; let k = 0; this.edit(d > 0 ? 'Bring to front' : 'Send to back', i => ({ ...i, z: z + k++ })); this.g.doc.top = Math.max(this.g.doc.top, z + k); }
+  // ---- control points ----
+  knots() { const i = this.items[0]; if (!i || i.kind !== 'stroke' || i.fill) return []; const o = []; if (i.ctrl) { for (let k = 0; k < i.ctrl.p.length; k += 2) o.push([i.ctrl.p[k], i.ctrl.p[k + 1]]); return o; } const s = simplify(i.pts, Math.max(2.5, 5 / this.g.cam.z), 260); for (let k = 0; k < s.length; k += 3) o.push([s[k], s[k + 1]]); return o; }
+  moveKnot(k, x, y, merge) {
+    const i = this.items[0]; if (!i || i.locked) return; if (i.ctrl) { const p = i.ctrl.p.slice(); p[k * 2] = x; p[k * 2 + 1] = y; this.g.doc.apply('Move point', [[i.id, { ...i, ctrl: { t: i.ctrl.t, p }, pts: shapePts(i.ctrl.t, p) }]], null, merge); return; }
+    const K = this.kn, b = this.kbase, at = K.map(q => { let m = 0, d = 1e9; for (let j = 0; j < b.length; j += 3) { const e = hyp(b[j] - q[0], b[j + 1] - q[1]); if (e < d) { d = e; m = j / 3; } } return m; }), c = at[k], lo = k ? at[k - 1] : c, hi = k < K.length - 1 ? at[k + 1] : c, dx = x - K[k][0], dy = y - K[k][1], pts = b.slice(); for (let j = lo; j <= hi; j++) { const t = j <= c ? (c === lo ? 1 : (j - lo) / (c - lo)) : (hi - j) / (hi - c), w = t * t * (3 - 2 * t); pts[j * 3] = Math.round((b[j * 3] + dx * w) * 100) / 100; pts[j * 3 + 1] = Math.round((b[j * 3 + 1] + dy * w) * 100) / 100; } this.g.doc.apply('Move point', [[i.id, { ...i, pts }]], null, merge);
+  }
+  grabKnot(k) { this.kn = this.knots(); this.kbase = this.items[0].pts; this.node = k; }
+  hasTrack() { return this.items.some(isTrack); }
+}
+const revPairs = p => { const o = []; for (let i = p.length - 2; i >= 0; i -= 2) o.push(p[i], p[i + 1]); return o; };
