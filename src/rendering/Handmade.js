@@ -51,5 +51,5 @@ export function shaky(d, amp = 0.38) {
 // A wax crayon: a clean wrapper with the name written on by hand
 export function crayonDrawing(color, name, seed) {
   const dk = shade(color, -0.2), t = 118 - seed * 37 % 9, w = write(name, seed + 3), u = 0.86, x = 47 - w.w * u / 2;
-  return `<svg viewBox="0 0 132 26" aria-hidden="true"><path d="M-2 3H97V23H-2Z" fill="${color}"/><path d="M97 5.4H104L${t} 9.6Q${t + 4} 13 ${t} 16.4L104 20.6H97Z" fill="${color}"/><path d="M97 5.4H104V20.6H97Z" fill="${dk}"/><path d="M-2 6.4H88V19.6H-2Z" fill="#fff8e8"/><path d="M4 3V23M92 3V23" stroke="${dk}" stroke-width="2.4"/><path d="${toPath(w.S)}" transform="translate(${f(x)} 8.4) scale(${u})" fill="none" stroke="#2c292f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg preserveAspectRatio="none" viewBox="0 0 132 26" aria-hidden="true"><path d="M-2 3H97V23H-2Z" fill="${color}"/><path d="M97 5.4H104L${t} 9.6Q${t + 4} 13 ${t} 16.4L104 20.6H97Z" fill="${color}"/><path d="M97 5.4H104V20.6H97Z" fill="${dk}"/><path d="M-2 6.4H88V19.6H-2Z" fill="#fff8e8"/><path d="M4 3V23M92 3V23" stroke="${dk}" stroke-width="2.4"/><path d="${toPath(w.S)}" transform="translate(${f(x)} 8.4) scale(${u})" fill="none" stroke="#2c292f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }

@@ -23,6 +23,8 @@ export function collectSegments(items) {
   return segs;
 }
 
+// How firmly the box levels itself: K pulls it flat, C stops it wobbling
+const AIR_K = 60, AIR_C = 13, FLIP_SPIN = 4.2, FLIP_RATE = 6.6, SET_K = 220, SET_C = 14;
 export class PhysicsEngine {
   // riders: one start object, or a list. opts: pileup, trigs (animation triggers to watch)
   constructor(items, riders, opts = {}) {
@@ -70,7 +72,7 @@ export class PhysicsEngine {
       for (const q of this.props) for (let i = q.first; i < q.last; i++) if (hyp(this.X[i] - c.p.x, this.Y[i] - c.p.y) < rr) { this.W[i] = 0; c.clamped = true; }
     }
   }
-  fresh(R) { return { step: 0, on: R.st.wait !== 'handoff' && !(R.st.delay > 0) ? 1 : 0, at: 0, crash: 0, float: 0, duck: 0, air: 0, spin: 0, turns: 0, lastA: R.st.rot || 0, airTurn: 0, stroke: -9, arc: 0, launch: 0, port: 0, finish: 0, stars: 0, loops: 0, flips: 0, maxV: 0, maxAir: 0, hops: 0, airTotal: 0, dist: 0, inv: 0, still: 0, rest: 1e9, stuck: 0, lost: 0, bells: 0, targets: 0, check: 0, checkId: -1, broke: 0, landV: 0, g: 0, hat: 0, mats: 0, boom: 0, wasStroke: -9, wasArc: 0, wasTill: 0, maxG: 0, hitV: 0, duckHold: 0, fins: null, crashes: 0 }; }
+  fresh(R) { return { step: 0, on: R.st.wait !== 'handoff' && !(R.st.delay > 0) ? 1 : 0, at: 0, crash: 0, float: 0, duck: 0, air: 0, spin: 0, turns: 0, lastA: R.st.rot || 0, airTurn: 0, aim: 0, airA: 0, flipping: 0, stroke: -9, arc: 0, launch: 0, port: 0, finish: 0, stars: 0, loops: 0, flips: 0, maxV: 0, maxAir: 0, hops: 0, airTotal: 0, dist: 0, inv: 0, still: 0, rest: 1e9, stuck: 0, lost: 0, bells: 0, targets: 0, check: 0, checkId: -1, broke: 0, landV: 0, g: 0, hat: 0, mats: 0, boom: 0, wasStroke: -9, wasArc: 0, wasTill: 0, maxG: 0, hitV: 0, duckHold: 0, fins: null, crashes: 0 }; }
   push(R) { const s = R.st, v = (s.vx || 0) * DT * R.d, c = Math.cos(s.rot || 0), n = Math.sin(s.rot || 0); for (let i = R.o; i < R.o + N_VEH; i++) { this.ox[i] = this.x[i] - v * c; this.oy[i] = this.y[i] - v * n; } }
   reset() {
     for (let i = 0; i < this.n; i++) { this.x[i] = this.ox[i] = this.rx[i] = this.X[i]; this.y[i] = this.ry[i] = this.oy[i] = this.Y[i]; this.w[i] = this.W[i]; this.rot[i] = 0; }
@@ -325,9 +327,23 @@ export class PhysicsEngine {
     const S = R.S, o = R.o, e = o + N_VEH - 1; if (S.crash || S.air < 8) return; const { x, y, ox, oy, w } = this; let cx = 0, cy = 0, vx = 0, vy = 0, m = 0;
     for (let i = o; i < e; i++) { const q = 1 / w[i]; cx += x[i] * q; cy += y[i] * q; vx += (x[i] - ox[i]) * q; vy += (y[i] - oy[i]) * q; m += q; } cx /= m; cy /= m; vx /= m; vy /= m; let L = 0, I = 0;
     for (let i = o; i < e; i++) { const q = 1 / w[i], a = x[i] - cx, b = y[i] - cy; L += q * (a * (y[i] - oy[i] - vy) - b * (x[i] - ox[i] - vx)); I += q * (a * a + b * b); }
-    // a sled also weathervanes a little, turning to point where it is flying
-    const v = hyp(vx, vy) / DT, sa = Math.sin(S.lastA), ca = Math.cos(S.lastA), align = v > 150 && (vx * ca + vy * sa) * R.d > 0 ? (ca * vy - sa * vx) * R.d / (v * DT) : 0;
-    const dw = -L / I * 0.007 + align * Math.min(1, v / 700) * 5.5 * DT * DT; for (let i = o; i < e; i++) { const a = x[i] - cx, b = y[i] - cy; ox[i] += b * dw; oy[i] -= a * dw; }
+    // It flies like a box somebody is sitting in: flat, and turning to match the ground it is about to land on.
+    // Shooting nearly straight up off a really curly ramp, or leaving with a fast spin, is a flip on purpose: go all the way round, then land flat.
+    const v = hyp(vx, vy) / DT, om = L / I / DT, a = this.angle(R.k), turn = q => Math.atan2(Math.sin(q), Math.cos(q)); if (S.air % 6 === 2) S.aim = this.landing(cx, cy, vx / DT, vy / DT, S.g / DT / DT) ?? clamp(Math.atan2(vy * R.d, Math.abs(vx) + 1e-9), -0.45, 0.45) * Math.min(1, v / 500);
+    if (S.air === 9) { const lean = Math.abs(turn(a)); S.flipping = lean > 1.1 && lean < 2.6 && vy / DT < -330 ? Math.sign(turn(a)) : Math.abs(om) > FLIP_SPIN ? Math.sign(om) : 0; S.airA = 0; } else S.airA += om * DT; if (S.flipping && Math.abs(S.airA) > 4.3) S.flipping = 0;
+    const off = turn((S.aim || 0) - a), flip = S.flipping, dw = flip ? (flip * Math.max(FLIP_RATE, Math.abs(om)) - om) * 9 * DT * DT : (clamp(off, -1.2, 1.2) * AIR_K - om * AIR_C) * DT * DT; for (let i = o; i < e; i++) { const a = x[i] - cx, b = y[i] - cy; ox[i] += b * dw; oy[i] -= a * dw; }
+  }
+  // The tilt of the first line this flight will come down on, up to 0.8 seconds ahead
+  landing(x, y, vx, vy, g) {
+    for (let t = 0; t < 0.8; t += 0.1) { const x1 = x + vx * 0.1, y1 = y + (vy + g * 0.05) * 0.1, q = this.hash.query(Math.min(x, x1), Math.min(y, y1), Math.max(x, x1), Math.max(y, y1)); let best = 2, out = null;
+      for (const j of q) { const s = this.segs[j]; if (this.brokenSet[j]) continue; const d0 = (x - s.x1) * s.nx + (y - s.y1) * s.ny, d1 = (x1 - s.x1) * s.nx + (y1 - s.y1) * s.ny; if (d0 * d1 > 0 || d0 === d1 || (!s.two && d0 < 0)) continue; const f = d0 / (d0 - d1), k = (x + (x1 - x) * f - s.x1) * s.tx + (y + (y1 - y) * f - s.y1) * s.ty, sg = d0 < 0 ? -1 : 1; if (k < -2 || k > s.len + 2 || f >= best || -s.ny * sg < 0.35) continue; best = f; out = Math.atan2(s.nx * sg, -s.ny * sg); }
+      if (out !== null) return out; x = x1; y = y1; vy += g * 0.1; }
+    return null;
+  }
+  // Touching down on a corner? The weight in the bottom of the box pulls it flat again.
+  settle(R) {
+    const { x, y, ox, oy } = this, S = R.S, o = R.o, e = o + N_VEH - 1, a = this.angle(R.k), off = Math.atan2(R.con.nx, -R.con.ny) - a, d = Math.atan2(Math.sin(off), Math.cos(off)); if (Math.abs(d) < 0.22 || Math.abs(d) > 2.4) return;
+    let da = a - S.lastA; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; const om = da / DT, dw = (clamp(d, -1, 1) * SET_K - om * SET_C) * DT * DT, px = (x[o] + x[o + 2]) / 2, py = (y[o] + y[o + 2]) / 2; for (let i = o; i < e; i++) { const u = x[i] - px, v = y[i] - py; ox[i] += v * dw; oy[i] -= u * dw; }
   }
   // Looks a third of a second ahead: something at head height but not at seat height means duck.
   wantDuck(R) {
@@ -345,6 +361,7 @@ export class PhysicsEngine {
         S.air = 0; if (con.stroke !== S.stroke && S.stroke >= 0) { S.wasStroke = S.stroke; S.wasArc = S.arc; S.wasTill = S.step + 100; } S.maxG = Math.max(S.maxG, hyp(x[k1] - ox[k1], y[k1] - oy[k1]) / DT); S.stroke = con.stroke; S.arc = con.arc; S.mats |= con.mats;
       } else { S.air++; S.airTotal++; if (S.air > 60 && S.stroke !== -9) S.stroke = -9; if (S.air === 40) this.ev('jump', x[k1], y[k1], hyp(x[k1] - ox[k1], y[k1] - oy[k1]) / DT); }
       S.con = con.n ? 1 : 0; S.hitV = 0;
+      if (con.n) this.settle(R);
       const a = this.angle(R.k); let da = a - S.lastA; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; S.lastA = a; S.spin += da; if (!con.n) S.airTurn += Math.abs(da); 
       if (Math.abs(S.spin - S.turns * 2 * Math.PI) > 5.6) { S.turns += Math.sign(S.spin - S.turns * 2 * Math.PI); if (S.airTurn > 3.6) { S.flips++; this.ev('flip', x[k1], y[k1], 0); } else { S.loops++; this.ev('loop', x[k1], y[k1], 0); } S.airTurn = 0; } else if (con.n && Math.abs(S.spin - S.turns * 2 * Math.PI) < 0.9) S.airTurn = 0;
       // On its side or its head: touching something, but not with the bottom of the box. Riding round a loop doesn't count.

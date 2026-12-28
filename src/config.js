@@ -1,7 +1,7 @@
 // Shared constants. World units are CSS pixels at 100% zoom.
-export const VERSION = '2.14.1';
+export const VERSION = '2.15.0';
 export const SCHEMA = 2;           // 2: riders list, scenery animation
-export const PHYSICS = 3;            // stored with published courses
+export const PHYSICS = 4;            // stored with published courses
 export const HZ = 120;
 export const DT = 1 / HZ;
 export const GRAVITY = 700;          // units / s²

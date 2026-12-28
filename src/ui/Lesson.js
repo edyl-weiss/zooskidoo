@@ -11,7 +11,9 @@ export class Lesson {
   }
   end() { if (!this.on) return; this.on = false; this.g.lesson = null; this.g.opt.mat = 'classic'; document.body.classList.remove('lesson', 'l-crayons', 'l-talk'); }
   leave() { const g = this.g, first = this.first; prefs.set('taught', true); this.end(); g.example = false; if (first) this.ui.menus.start(true); else this.ui.menus.main(); }
-  frame(ms) { const c = this.g.cam, b = this.box, top = c.w < 760 ? 190 : 150, z = Math.min((c.w - (c.w < 760 ? 24 : 190)) / (b.x1 - b.x0), (c.h - top - 110) / (b.y1 - b.y0), 1.5); c.go((b.x0 + b.x1) / 2 - (c.w < 760 ? 0 : 50 / z), (b.y0 + b.y1) / 2 - (top - 110) / 2 / z, z, ms); }
+  frame(ms) { // keep the track clear of Scribble's note on top and the play button below
+    const c = this.g.cam, b = this.box, i = c.inset, L = i ? i.l > 50 ? 92 : 8 : 95, R = i ? i.l > 50 ? 20 : 8 : 95, T = i ? i.l > 50 ? 84 : 150 + i.t - 58 : c.w < 760 ? 190 : 150, B = i ? i.l > 50 ? 76 : 150 : 110, z = Math.min((c.w - L - R) / (b.x1 - b.x0), (c.h - T - B) / (b.y1 - b.y0), 1.5); c.go((b.x0 + b.x1) / 2 + (R - L) / 2 / z - (i ? 0 : 50 / z), (b.y0 + b.y1) / 2 + (B - T) / 2 / z, z, ms);
+  }
   say(t, pose = 'idle') { this.words.replaceChildren(t ? hw(t) : ''); this.extra.replaceChildren(); document.body.classList.toggle('l-talk', !!t); if (this.pv.pose !== pose) this.pv.set(pose); }
   mine() { return this.g.doc.list.filter(i => !i.locked && i.kind === 'stroke' && isTrack(i)); }
   tip(L) { let b = null; for (const i of L) for (const k of [0, i.pts.length - 3]) if (!b || i.pts[k] > b[0]) b = [i.pts[k], i.pts[k + 1]]; return b; }
@@ -20,8 +22,8 @@ export class Lesson {
     const g = this.g; this.step = n; this.t = 0; this.seen = -1; this.path = null; document.body.classList.toggle('l-crayons', n >= 2); g.tools.set('crayon'); g.opt.decor = false;
     if (n === 0) { g.opt.mat = 'classic'; this.path = hillGuide(); this.say('Hi I’m Scribble! I want to go down there, can you draw on the dots for me?'); }
     if (n === 1) this.say('Yay you made a hill! Now push the green triangle');
-    if (n === 2) { this.say('Again but faster this time! Get the red crayon'); if (innerWidth <= 700) { g.opt.mat = 'rocket'; return this.go(3); } }
-    if (n === 3) { this.path = rampGuide(...this.tail); this.say(innerWidth <= 700 ? 'Again but faster this time! Here’s the red crayon, it’s like a rocket, draw on the dots' : 'That one’s like a rocket! Draw on the red dots and make me a ramp'); }
+    if (n === 2) { this.say('Again but faster this time! Get the red crayon'); }
+    if (n === 3) { this.path = rampGuide(...this.tail); this.say('That one’s like a rocket! Draw on the red dots and make me a ramp'); }
     if (n === 4) this.say('Whoa that’s a really big jump, this is going to be so fun! Push the green triangle'); if ([1, 4].includes(n)) g.audio.event({ type: 'star', v: 0 }); this.ui.refresh();
   }
   get wantsPlay() { return this.on && !this.ride && (this.step === 1 || this.step === 4); }

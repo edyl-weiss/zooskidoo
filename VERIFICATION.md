@@ -10,6 +10,16 @@ Checked on December 27, 2026, with version 2.0.0. The browser was headless Chrom
 
 
 
+## 2.15.0: phones, and a steadier box
+
+Phones get their own two layouts (sideways and upright), a note asking to turn the phone sideways, and a puzzle card that folds away. The box levels itself in the air and settles flat after landing on a corner.
+
+Checked in headless Chromium with real touch events at 844x390, 915x412, 667x331, 568x320, 390x844 and 375x553: nothing off screen or overlapping, every editor button at least 30 px, one finger draws, two fingers pan and zoom without leaving a line, turning the phone, puzzles, tutorial, riding. A notch and home bar were simulated by overriding the safe-area variables.
+
+Steadiness, 600 random tracks before and after: rides that tipped onto a side 27.5% to about 1%, crashes 0.8% to 0. All 25 puzzles were solved again by simulation with the new physics.
+
+Not checked: a real phone, Safari, Firefox, "Turn it for me" on a real Android phone, or a live Vercel deployment.
+
 ## 2.14.1: lines that fit
 
 Every line an animal says was checked against the moment that sets it off. Ones that only made sense sometimes were replaced.

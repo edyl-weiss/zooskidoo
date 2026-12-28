@@ -1,0 +1,53 @@
+/* Phones. html[data-ph] is l (sideways) or p (upright), set in src/ui/Phone.js. --s* are the notch and the home bar. */
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+.nm{}.cr .nm{display:none}
+canvas#page{touch-action:none}.ui,.sheet,.mainmenu{-webkit-touch-callout:none}
+[data-ph=l] .case,[data-ph=p] .case{position:static;transform:none;translate:none;width:auto}[data-ph=l] .zip,[data-ph=p] .zip,[data-ph=l] .lid,[data-ph=p] .lid{display:none}[data-ph] .boxshut .crayons{display:flex}
+:is([data-ph=l],[data-ph=p]) :is(.pocket,.cbox){position:absolute;margin:0;pointer-events:auto}
+:is([data-ph=l],[data-ph=p]) .top{left:calc(4px + var(--sl));top:calc(4px + var(--st));gap:5px;max-width:none}:is([data-ph=l],[data-ph=p]) .logo span{display:none}
+:is([data-ph=l],[data-ph=p]) .corner{display:none}
+:is([data-ph=l],[data-ph=p]) .row{padding:13px 10px 5px;gap:0}
+:is([data-ph=l],[data-ph=p]) .ruler{bottom:calc(4px + var(--sb))}
+:is([data-ph=l],[data-ph=p]) .row .tb:not(.play){width:44px;height:44px}:is([data-ph=l],[data-ph=p]) .row .play{width:62px;height:48px}:is([data-ph=l],[data-ph=p]) .speed button{width:38px;height:44px}
+:is([data-ph=l],[data-ph=p]) .goals .fold{width:44px;height:40px;margin:-8px -10px -8px 0}
+:is([data-ph=l],[data-ph=p]) .goals.shut :is(ul,p,.acts){display:none}
+/* the note asking to turn it */
+.turn{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:22px;background:rgba(52,30,10,.5);animation:fade .2s}.turncard{width:min(330px,100%);padding:18px 20px 22px;background:#fffdf4;border-radius:3px;box-shadow:2px 3px 0 rgba(66,40,14,.26);transform:rotate(-.8deg);text-align:center}.turncard h2{font-size:1.7em;margin:.1em 0 .3em}.turncard p{margin:0 0 .9em;line-height:1.25}.turncard .acts{justify-content:center}.turncard .acts button{min-height:46px}
+.turnpic svg{width:170px;height:138px}.ph{transform-origin:80px 65px;animation:turnit 2.6s ease-in-out infinite}@keyframes turnit{0%,22%{transform:rotate(0)}55%,88%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}.calm .ph{animation:none;transform:rotate(90deg)}
+
+/* ---- sideways: crayons on the left edge, tools on the right, paper in the middle ---- */
+[data-ph=l]{--row:clamp(30px,calc((100dvh - 62px - var(--sb))/7),43px)}
+[data-ph=l] .cbox{left:0;top:calc(52px + var(--st));width:calc(88px + var(--sl));padding:3px 0 3px var(--sl)}
+[data-ph=l] .crayons{gap:0}[data-ph=l] .cr{width:102px;height:var(--row);display:block;overflow:visible}[data-ph=l] .cr>svg{position:absolute;left:0;top:50%;width:104px;height:min(32px,calc(var(--row) - 1px));margin-top:calc(min(32px,var(--row) - 1px)/-2)}[data-ph=l] .cr .mi{display:none}
+[data-ph=l] .pocket{right:0;top:calc(54px + var(--st));padding:9px calc(8px + var(--sr)) 9px 9px;border-radius:10px 0 0 12px}[data-ph=l] .pocket::before{inset:5px -4px 5px 5px;border-radius:7px 0 0 8px}
+[data-ph=l] .tools{grid-template-columns:repeat(2,42px);gap:0}[data-ph=l] .pocket .tb{height:clamp(40px,calc((100dvh - 82px - var(--sb))/4),46px);min-width:0;min-height:0}
+[data-ph=l] .tray{bottom:calc(72px + var(--sb));max-width:calc(100vw - 226px - var(--sl) - var(--sr));padding:5px 9px;gap:3px}[data-ph=l] .toys canvas{width:58px;height:46px}[data-ph=l] .toys button{width:78px;font-size:.8em}[data-ph=l] .toys.fun button{width:62px}[data-ph=l] .toyhow{font-size:.88em}[data-ph=l] .tacts button{min-height:38px}
+[data-ph=l] .firsthow{gap:8px}[data-ph=l] .howto{gap:8px;font-size:.88em;line-height:1.1}[data-ph=l] .howto canvas{width:140px;height:84px;padding:5px}[data-ph=l] .howto b{font-size:20px}
+[data-ph=l] .toasts,[data-ph=l] .hastray .toasts{bottom:auto;top:calc(54px + var(--st))}
+[data-ph=l] .challenge .goals{left:auto;right:calc(8px + var(--sr));top:calc(6px + var(--st));transform:none;width:min(360px,calc(100vw - 372px - var(--sl) - var(--sr)));padding:8px 14px 6px;font-size:.92em;line-height:1.2;z-index:3}[data-ph=l] .goals.shut{width:auto;max-width:calc(100vw - 380px - var(--sl) - var(--sr));padding:7px 12px 2px}[data-ph=l] .goals h2{font-size:1.4em}[data-ph=l] .goals.shut h2{font-size:1.2em;white-space:nowrap}
+[data-ph=l] .talk{top:calc(6px + var(--st));padding:4px 14px 4px 5px;gap:9px;font-size:calc(20px*var(--ts));max-width:min(600px,calc(100vw - 30px))}[data-ph=l] .talk canvas{width:72px;height:58px;padding:4px}
+[data-ph=l] .lesson .ruler{bottom:calc(4px + var(--sb))}[data-ph=l] .lesson .row .play{height:48px}[data-ph=l] .skip{right:calc(14px + var(--sr));bottom:calc(10px + var(--sb));min-height:44px}
+[data-ph=l] .lesson .cbox{display:none}[data-ph=l] .l-crayons .cbox{display:block}
+/* the notebook lies sideways too */
+[data-ph=l] .book{height:min(92dvh,430px);width:min(calc(100vw - 70px - var(--sl) - var(--sr)),760px,calc(92dvh*1.95));transform:rotate(-.8deg);font-size:15px}[data-ph=l] .label{display:none}
+[data-ph=l] .mlist{left:51%;right:3%;top:5%;bottom:5%;gap:0 6px;align-content:space-evenly}[data-ph=l] .mlist button{font-size:1.12em;min-height:44px;padding:.1em .3em}[data-ph=l] .mlist .big{font-size:1.75em;padding:.12em}[data-ph=l] .mlist .two{font-size:1.4em}
+/* sheets use the whole height */
+[data-ph=l] .veil{padding:6px calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl))}[data-ph=l] .sheet{max-height:calc(100dvh - 12px - var(--sb))}[data-ph=l] .sheet>header{padding:6px 12px 0 60px}[data-ph=l] .sheet h1{font-size:27px}[data-ph=l] .sbody{padding-bottom:16px}
+[data-ph=l] .sheet.small{width:min(640px,100%)}[data-ph=l] .sheet.small .animals{grid-template-columns:repeat(6,1fr);gap:5px}[data-ph=l] .acts.end{margin-top:.5em}[data-ph=l] .corner-flip{display:none}
+
+/* ---- upright: a dock at the bottom, where thumbs are ---- */
+[data-ph=p] .pocket{left:6px;right:6px;bottom:calc(72px + var(--sb));padding:4px 6px;border-radius:9px}[data-ph=p] .pocket::before{inset:3px;border-radius:7px}
+[data-ph=p] .tools{grid-template-columns:repeat(8,1fr);gap:0}[data-ph=p] .pocket .tb{height:44px;min-width:0}
+[data-ph=p] .cbox{left:6px;right:6px;width:auto;bottom:calc(126px + var(--sb));padding:0 4px}[data-ph=p] .cbox::before{top:30px;border-radius:7px 7px 3px 3px}
+[data-ph=p] .crayons{flex-direction:row;gap:0}[data-ph=p] .cr{flex:1;width:auto;height:60px;transform:none!important;clip-path:inset(-20px 0 0)}[data-ph=p] .cr.on>svg{translate:0 -13px}
+[data-ph=p] .cr>svg{position:absolute;left:50%;top:0;width:132px;height:30px;margin:59px 0 0 -66px;transform:rotate(-90deg);transition:translate .2s}[data-ph=p] .cr .mi{display:none}
+[data-ph=p] .cr .nm{display:block;position:absolute;left:-1px;right:-1px;bottom:0;height:21px;background:#2f9189;color:#fffbe6;font:15px/20px var(--hand);text-align:center;font-style:normal}[data-ph=p] .cr.on .nm{color:#ffe15c}
+[data-ph=p] .tray{bottom:calc(190px + var(--sb));max-width:calc(100vw - 12px);width:max-content}
+[data-ph=p] .toasts,[data-ph=p] .hastray .toasts{bottom:auto;top:calc(60px + var(--st))}
+[data-ph=p] .challenge .goals{left:8px;right:8px;width:auto;transform:none;top:calc(54px + var(--st))}[data-ph=p] .goals.shut{padding:7px 14px 3px}
+[data-ph=p] .talk{top:calc(10px + var(--st))}[data-ph=p] .skip{bottom:calc(12px + var(--sb));min-height:44px}[data-ph=p] .lesson .cbox{bottom:calc(76px + var(--sb))}
+[data-ph=p] .l-crayons .case{display:block}[data-ph=p] .l-crayons .cr[data-mat=rocket]:not(.on){animation-name:pickup}@keyframes pickup{to{translate:0 -9px}}[data-ph=p] body:not(.lesson) .nudge{display:none}
+[data-ph=p] .top .logo canvas{width:50px;height:44px}[data-ph=p] .scrap .tb{height:44px}
+[data-ph=p] .veil{padding:calc(10px + var(--st)) 10px calc(10px + var(--sb))}
+
+:is([data-ph=l],[data-ph=p]) .challenge .ui:has(.goals:not(.shut)) .tray,:is([data-ph=l],[data-ph=p]).challenge .ui:has(.goals:not(.shut)) .tray{display:none}
