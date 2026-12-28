@@ -18,11 +18,11 @@ export class Lesson {
   // 0 draw the hill, 1 push play, 2 get the red crayon, 3 draw the ramp, 4 push play
   go(n) {
     const g = this.g; this.step = n; this.t = 0; this.seen = -1; this.path = null; document.body.classList.toggle('l-crayons', n >= 2); g.tools.set('crayon'); g.opt.decor = false;
-    if (n === 0) { g.opt.mat = 'classic'; this.path = hillGuide(); this.say('Hi, I’m Scribble! I want to go down there. Can you draw on the dots for me?'); }
-    if (n === 1) this.say('You made a hill! Now push the green triangle.');
-    if (n === 2) { this.say('Again! But faster this time. Get the red crayon!'); if (innerWidth <= 700) { g.opt.mat = 'rocket'; return this.go(3); } }
-    if (n === 3) { this.path = rampGuide(...this.tail); this.say(innerWidth <= 700 ? 'Again! But faster this time. Here’s the red crayon, it’s like a rocket! Draw on the dots.' : 'That one’s like a rocket! Draw on the red dots and make me a ramp.'); }
-    if (n === 4) this.say('Whoa, that’s a really big jump. Okay, I’m ready! Push the green triangle!'); if ([1, 4].includes(n)) g.audio.event({ type: 'star', v: 0 }); this.ui.refresh();
+    if (n === 0) { g.opt.mat = 'classic'; this.path = hillGuide(); this.say('Hi I’m Scribble! I want to go down there, can you draw on the dots for me?'); }
+    if (n === 1) this.say('Yay you made a hill! Now push the green triangle');
+    if (n === 2) { this.say('Again but faster this time! Get the red crayon'); if (innerWidth <= 700) { g.opt.mat = 'rocket'; return this.go(3); } }
+    if (n === 3) { this.path = rampGuide(...this.tail); this.say(innerWidth <= 700 ? 'Again but faster this time! Here’s the red crayon, it’s like a rocket, draw on the dots' : 'That one’s like a rocket! Draw on the red dots and make me a ramp'); }
+    if (n === 4) this.say('Whoa that’s a really big jump, this is going to be so fun! Push the green triangle'); if ([1, 4].includes(n)) g.audio.event({ type: 'star', v: 0 }); this.ui.refresh();
   }
   get wantsPlay() { return this.on && !this.ride && (this.step === 1 || this.step === 4); }
   // The page changed: is the line done yet?
@@ -30,18 +30,18 @@ export class Lesson {
     const g = this.g, L = this.mine().filter(i => this.step === 3 ? i.mat === 'rocket' : true); if (!L.length) return;
     const back = L.filter(i => i.pts[0] > i.pts[i.pts.length - 3] + 20); if (back.length) { this.seen = -1; return g.doc.apply('Flip it', back.map(i => [i.id, { ...i, pts: reversePts(i.pts), ctrl: null }]), null); } // only the top of a line drawn left to right is solid
     const e = this.tip(L), x0 = Math.min(...L.map(i => Math.min(i.pts[0], i.pts[i.pts.length - 3])));
-    if (this.step === 0) { if (e[0] < FLAG1[0] - 40) this.say('Keep going! All the way to the flag.'); else if (x0 > 130) this.say('Wait, there’s a hole! Start right next to my box.'); else { this.tail = e; this.go(1); } }
-    if (this.step === 3) { if (e[0] < this.tail[0] + 130) this.say('A little more! Go to the end of the dots.'); else if (x0 > this.tail[0] + 45) this.say('Wait, there’s a hole! Start at the end of your blue line.'); else this.go(4); }
+    if (this.step === 0) { if (e[0] < FLAG1[0] - 40) this.say('Keep going, you got it! All the way to the flag'); else if (x0 > 130) this.say('Wait there’s a hole! Start right next to my box'); else { this.tail = e; this.go(1); } }
+    if (this.step === 3) { if (e[0] < this.tail[0] + 130) this.say('Almost there! Go to the end of the dots'); else if (x0 > this.tail[0] + 45) this.say('Wait there’s a hole! Start at the end of your blue line'); else this.go(4); }
   }
   part2() { const g = this.g, flag = g.doc.list.find(i => i.type === 'flag'), [x, y] = this.tail; g.doc.apply('Big jump', [...(flag ? [[flag.id, null]] : []), ...farSide(x, y).map(i => { const q = { ...i, id: uid('l') }; return [q.id, q]; })], null); this.box = innerWidth <= 700 ? { x0: x - 170, y0: y - 150, x1: x + 440, y1: y + 200 } : { x0: x - 330, y0: y - 190, x1: x + 1180, y1: y + 300 }; this.frame(700); this.go(2); }
   wipe() { const g = this.g, red = this.step >= 3, L = this.mine().filter(i => !red || i.mat === 'rocket'); if (L.length) g.doc.apply('Wipe', L.map(i => [i.id, null]), null); }
   over(S) { // the ride ended, one way or the other
     const g = this.g, big = this.step === 4; g.stop(); g.ghost = null; this.ride = false; if (S.finish && this.step < 2) { this.tail = this.tip(this.mine()); return this.part2(); } if (S.finish && this.step >= 2) return this.party();
-    this.frame(400); if (this.step === 1 || big) { this.wipe(); this.go(big ? 3 : 0); this.say(big ? 'Oops, I crashed. That was kind of fun though. Draw me another red ramp!' : 'Oops, I crashed. That was kind of fun though. Draw it again, and stay on the dots!', 'crash'); } else this.go(this.step);
+    this.frame(400); if (this.step === 1 || big) { this.wipe(); this.go(big ? 3 : 0); this.say(big ? 'Hehe I went splat! Let’s do it again, draw me another red ramp' : 'Hehe I went splat! Let’s do it again, and stay on the dots this time', 'crash'); } else this.go(this.step);
   }
   party() {
     const g = this.g, m = this.ui.menus, first = this.first, off = f => () => { m.close(true); this.end(); g.example = false; f(); }; prefs.set('taught', true); this.say(''); g.audio.event({ type: 'win', v: 0 });
-    m.sheet('You made a track!', [h('p.gold', null, icon('star', 84)), h('p', null, 'And you did a giant jump! You’re really good at this. What do you want to do now?'), h('div.acts.end', null, h('button', { onclick: off(() => this.start(first)) }, icon('restart', 18), 'Again'), h('button', { onclick: off(() => m.play(CHALLENGES[0])) }, icon('star', 18), 'Try a puzzle'), h('button.go', { onclick: off(() => m.start(first)) }, icon('crayon', 18), 'Make my own track'))], { cls: 'small', stay: true });
+    m.sheet('You made a track!', [h('p.gold', null, icon('star', 84)), h('p', null, 'And you did a giant jump, you’re really good at this! What do you want to do now?'), h('div.acts.end', null, h('button', { onclick: off(() => this.start(first)) }, icon('restart', 18), 'Again'), h('button', { onclick: off(() => m.play(CHALLENGES[0])) }, icon('star', 18), 'Try a puzzle'), h('button.go', { onclick: off(() => m.start(first)) }, icon('crayon', 18), 'Make my own track'))], { cls: 'small', stay: true });
   }
   tick(dt) {
     const g = this.g; if (!this.on) return; if (g.view !== 'edit') return this.end(); this.t += dt; if (document.body.classList.contains('l-talk') && !this.ui.menus.cur) this.pv.tick(dt, g.doc.p.riders[0].look);

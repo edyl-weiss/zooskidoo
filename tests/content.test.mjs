@@ -27,7 +27,7 @@ test('picture tracks: the camera is on each picture while it is being ridden', (
 test('crayon tips tell the truth: the tiny ride needs that crayon', () => {
   const go = (D, items) => { const s = new PhysicsEngine(items.filter(isPhysical), [{ ...D.at }]); let far = 0; for (let i = 0; i < D.end * 120; i++) { s.step(); far = Math.max(far, s.center(0)[0]); } return { far, end: s.center(0), crash: s.S.crash, v: Math.hypot(...s.velocity(0)) }; };
   assert.deepEqual(Object.keys(DEMOS).sort(), [...MAT_LIST].sort()); for (const m of MAT_LIST) { const D = DEMOS[m], it = D.items(), a = go(D, it), b = go(D, it.map(i => i.mat === m && m !== 'scenery' ? { ...i, mat: 'classic' } : i)); assert.ok(!a.crash, m + ' does not crash');
-    if (m === 'rocket') assert.ok(a.far > 400 && b.far < 200); if (m === 'spring' || m === 'float') assert.ok(b.end[1] > a.end[1] + 150, m); if (m === 'magnet') assert.ok(a.end[0] < 60 && b.crash); if (m === 'sticky') assert.ok(a.v < 20 && b.far > a.far + 150); }
+    if (m === 'rocket') assert.ok(a.far > 400 && b.far < 200); if (m === 'spring' || m === 'float') assert.ok(b.end[1] > a.end[1] + 150, m); if (m === 'magnet') assert.ok(a.end[0] < 60 && a.end[1] < 100 && b.end[1] > 150); if (m === 'sticky') assert.ok(a.v < 20 && b.far > a.far + 150); }
 });
 test('puzzles and examples only use crayons and toys that are in the box', () => {
   for (const c of CHALLENGES) { for (const m of c.mats) assert.ok(MAT_LIST.includes(m), c.id + ' ' + m); for (const t of c.props || []) assert.ok(!PROPS[t].old); } for (let i = 0; i < EXAMPLES.length; i++) for (const q of example(i).items) if (q.kind === 'stroke') assert.ok(MAT_LIST.includes(q.mat), i + ' ' + q.mat);

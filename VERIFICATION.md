@@ -7,6 +7,18 @@ Checked on December 27, 2026, with version 2.0.0. The browser was headless Chrom
 
 
 
+
+
+## 2.14.0: upbeat
+
+The animals sound thrilled about everything now, crashes included, and the tips, tutorial and puzzle notes cheer the player on. Text only; rides are the same as 2.13.0.
+
+## 2.13.0: sturdier riders, looser punctuation
+
+Riders survive much harder knocks, and a rider that tips over hops back onto its box. On 600 random scruffy tracks, rides ending in a crash went from 30% to under 1%. Falls of about twenty rider heights still end the ride. The biggest fall puzzle is deeper and one star in Island hop moved, so both still need a real idea. Every puzzle answer, bonus star and example track was ridden again by the tests. Pages shared earlier are ridden with the new rules.
+
+Full stops are gone from the game's own text and most of the animals' muttering has no punctuation.
+
 ## 2.12.0: a kid again
 
 The game talks like a real kid explaining it: excited, plain spelling, no shouting in capitals. Only the sound effects and what the animals mutter are aloof and goofy; there are more of them now. Nothing about the rides or puzzles changed.

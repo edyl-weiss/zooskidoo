@@ -10,7 +10,7 @@ export function wayOf(c, S, items, paths) {
   if (!goal('loop') && any('loops')) out.push('Loopy'); if (!goal('flip') && any('flips')) out.push('Flippy'); if (!goal('air') && S.some(s => s.maxAir >= 2)) out.push('Sky-High'); return out.length ? out.join(' ') : 'Plain Blue';
 }
 // The bonus star: a little extra something for show-offs
-export const dareText = d => ({ ink: d.v ? `Only use ${d.v} crayon.` : 'Don’t draw anything, just use toys!', flip: 'Do a flip on the way.', loop: 'Do a loop on the way.', air: `Fly for ${d.v} whole seconds.`, no: `Don’t use any ${MATERIALS[d.m]?.name.toLowerCase()} crayon.`, toys: d.n ? `Only use ${d.n} toy.` : 'Don’t use any toys.', stars: `Get ${d.n === 1 ? 'the star' : 'all the stars'} too.` })[d.t];
+export const dareText = d => ({ ink: d.v ? `Only use ${d.v} crayon` : 'Don’t draw anything, just use toys', flip: 'Do a flip on the way', loop: 'Do a loop on the way', air: `Fly for ${d.v} whole seconds`, no: `Don’t use any ${MATERIALS[d.m]?.name.toLowerCase()} crayon`, toys: d.n ? `Only use ${d.n} toy` : 'Don’t use any toys', stars: `Get ${d.n === 1 ? 'the star' : 'all the stars'} too` })[d.t];
 export function dareMet(d, S, items) {
   const mine = items.filter(i => !i.locked); switch (d.t) { case 'ink': return inkUsed(items) <= d.v; case 'flip': return S.some(s => s.flips > 0); case 'loop': return S.some(s => s.loops > 0); case 'air': return S.some(s => s.maxAir >= d.v); case 'no': return !mine.some(i => i.mat === d.m); case 'toys': return mine.filter(i => i.kind === 'prop').length <= d.n; case 'stars': return S.some(s => s.stars >= d.n); } return false;
 }

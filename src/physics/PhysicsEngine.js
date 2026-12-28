@@ -70,7 +70,7 @@ export class PhysicsEngine {
       for (const q of this.props) for (let i = q.first; i < q.last; i++) if (hyp(this.X[i] - c.p.x, this.Y[i] - c.p.y) < rr) { this.W[i] = 0; c.clamped = true; }
     }
   }
-  fresh(R) { return { step: 0, on: R.st.wait !== 'handoff' && !(R.st.delay > 0) ? 1 : 0, at: 0, crash: 0, float: 0, duck: 0, air: 0, spin: 0, turns: 0, lastA: R.st.rot || 0, airTurn: 0, stroke: -9, arc: 0, launch: 0, port: 0, finish: 0, stars: 0, loops: 0, flips: 0, maxV: 0, maxAir: 0, airTotal: 0, dist: 0, inv: 0, still: 0, rest: 1e9, stuck: 0, lost: 0, bells: 0, targets: 0, check: 0, checkId: -1, broke: 0, landV: 0, g: 0, hat: 0, mats: 0, boom: 0, wasStroke: -9, wasArc: 0, wasTill: 0, maxG: 0, hitV: 0, duckHold: 0, fins: null, crashes: 0 }; }
+  fresh(R) { return { step: 0, on: R.st.wait !== 'handoff' && !(R.st.delay > 0) ? 1 : 0, at: 0, crash: 0, float: 0, duck: 0, air: 0, spin: 0, turns: 0, lastA: R.st.rot || 0, airTurn: 0, stroke: -9, arc: 0, launch: 0, port: 0, finish: 0, stars: 0, loops: 0, flips: 0, maxV: 0, maxAir: 0, hops: 0, airTotal: 0, dist: 0, inv: 0, still: 0, rest: 1e9, stuck: 0, lost: 0, bells: 0, targets: 0, check: 0, checkId: -1, broke: 0, landV: 0, g: 0, hat: 0, mats: 0, boom: 0, wasStroke: -9, wasArc: 0, wasTill: 0, maxG: 0, hitV: 0, duckHold: 0, fins: null, crashes: 0 }; }
   push(R) { const s = R.st, v = (s.vx || 0) * DT * R.d, c = Math.cos(s.rot || 0), n = Math.sin(s.rot || 0); for (let i = R.o; i < R.o + N_VEH; i++) { this.ox[i] = this.x[i] - v * c; this.oy[i] = this.y[i] - v * n; } }
   reset() {
     for (let i = 0; i < this.n; i++) { this.x[i] = this.ox[i] = this.rx[i] = this.X[i]; this.y[i] = this.ry[i] = this.oy[i] = this.Y[i]; this.w[i] = this.W[i]; this.rot[i] = 0; }
@@ -227,7 +227,7 @@ export class PhysicsEngine {
       if (r[i] > 6 && !isVeh) this.rot[i] += rel / r[i] / ITER;
       const v = -((vix - evx) * nx + (viy - evy) * ny) / DT, eb = E.body;
       if (it === 0) {
-        this.cur = -1; const er = eb < nb ? this.riders[eb >> 1] : null; if (isVeh) { const soft = w[a] || w[b] ? 0.45 : 1; this.impact(this.riders[i / N_VEH | 0], i, v * soft, nx, ny); } if (er && eb % 2 === 1 && v > 330 && !er.S.crash) this.crash(er, 'hit', v);
+        this.cur = -1; const er = eb < nb ? this.riders[eb >> 1] : null; if (isVeh) { const soft = w[a] || w[b] ? 0.45 : 1; this.impact(this.riders[i / N_VEH | 0], i, v * soft, nx, ny); } if (er && eb % 2 === 1 && v > 700 && !er.S.crash) this.crash(er, 'hit', v);
         this.knock(i, a, x[i], y[i], v);
         if (eb >= nb) this.touched(eb - nb, i, v); if (!isVeh) this.touched(this.body[i] - nb, a, v);
       }
@@ -347,13 +347,19 @@ export class PhysicsEngine {
       S.con = con.n ? 1 : 0; S.hitV = 0;
       const a = this.angle(R.k); let da = a - S.lastA; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; S.lastA = a; S.spin += da; if (!con.n) S.airTurn += Math.abs(da); 
       if (Math.abs(S.spin - S.turns * 2 * Math.PI) > 5.6) { S.turns += Math.sign(S.spin - S.turns * 2 * Math.PI); if (S.airTurn > 3.6) { S.flips++; this.ev('flip', x[k1], y[k1], 0); } else { S.loops++; this.ev('loop', x[k1], y[k1], 0); } S.airTurn = 0; } else if (con.n && Math.abs(S.spin - S.turns * 2 * Math.PI) < 0.9) S.airTurn = 0;
-      const upside = Math.cos(a) < -0.2; const headDown = upside && this.vn[o + HEAD] >= 0 && this.cand[o + HEAD].length && !con.n; S.inv = headDown && hyp(x[k1] - ox[k1], y[k1] - oy[k1]) < 2 ? S.inv + 1 : 0; if (S.inv > 45) this.crash(R, 'tip', 0);
+      // On its side or its head: touching something, but not with the bottom of the box. Riding round a loop doesn't count.
+      const up = Math.cos(a), flat = con.n ? Math.sin(a) * con.nx - up * con.ny > 0.5 : 0, down = up < 0.35 && !flat && (con.n || this.vn[o + HEAD] > 0 || this.vn[o + SHO] > 0) && hyp(x[k1] - ox[k1], y[k1] - oy[k1]) < 2.6; if (up > 0.8 && con.n && S.hops) S.hops = 0; S.inv = down ? S.inv + 1 : Math.max(0, S.inv - 2); if (S.inv > 50) this.hop(R, a);
       const wd = this.wantDuck(R); S.duckHold = wd ? 30 : Math.max(0, (S.duckHold || 0) - 1); S.duck += clamp((S.duckHold ? 1 : 0) - S.duck, -0.03, 0.12);
     }
     const [vx, vy] = this.velocity(R.k), v = hyp(vx, vy); if (att) { S.maxV = Math.max(S.maxV, v); S.dist += v * DT; }
     if (v < 9) { if (S.still === 60) S.rest = x[k1]; if (++S.still === 300 && !S.stuck) { S.stuck = S.step; this.ev('still', x[k1], y[k1], 0); } } else S.still = 0;
     if (!S.lost && this.center(R.k)[1] > this.floor) { S.lost = S.step; this.ev('lost', x[k1], y[k1], 0); }
     stepScarf(R.scarf, x[o + SHO] * 0.7 + x[o + HEAD] * 0.3, y[o + SHO] * 0.7 + y[o + HEAD] * 0.3, S.g, S.step);
+  }
+  // Tipped over? Kick up and turn back onto the box. Only a hopeless tangle gives up.
+  hop(R, a) {
+    const { x, y, ox, oy } = this, S = R.S, o = R.o, e = o + N_VEH; S.inv = 0; if (++S.hops > 6) return this.crash(R, 'tip', 0); let cx = 0, cy = 0; for (let i = o; i < o + 5; i++) { cx += x[i] / 5; cy += y[i] / 5; }
+    const turn = Math.atan2(Math.sin(-a), Math.cos(-a)) / 62, up = 300 * DT; for (let i = o; i < e; i++) { ox[i] = x[i] + (y[i] - cy) * turn; oy[i] = y[i] - (x[i] - cx) * turn + up; } this.ev('hop', x[o + 1], y[o + 1], 0);
   }
   // Box around everything that can move or feel the page right now.
   bounds() { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; const { x, y, w } = this; for (let i = 0; i < this.n; i++) { if (!w[i] || (i < this.nv && !this.riders[i / N_VEH | 0].S.on)) continue; if (x[i] < a) a = x[i]; if (x[i] > c) c = x[i]; if (y[i] < b) b = y[i]; if (y[i] > d) d = y[i]; } return { x0: a, y0: b, x1: c, y1: d }; }

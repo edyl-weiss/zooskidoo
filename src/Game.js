@@ -12,20 +12,21 @@ const KEPT = ['vMaster', 'vMusic', 'mute', 'music', 'reduced', 'reactions', 'con
 // Widths, strengths and snapping are fixed now, so only real choices are remembered.
 const pickOpt = o => Object.fromEntries(['mat', 'color', 'shape', 'prop', 'palm'].filter(k => k in o && !(k === 'shape' && o[k] === 'poly') && !(k === 'mat' && !MAT_LIST.includes(o[k])) && !(k === 'prop' && (!PROPS[o[k]] || PROPS[o[k]].old))).map(k => [k, o[k]]));
 export const DEFAULT_OPT = { mat: 'classic', decor: false, width: 6, str: {}, two: false, color: '#2f9447', opacity: 1, tex: 'crayon', sceneLayer: 'bg', smooth: 0.45, auto: true, pencilColor: '#4a4852', pencilWidth: 2.5, markerWidth: 12, eraseMode: 'rub', eraseSize: 26, eraseOnly: 'all', curve: 'quad', shape: 'curve', selMode: 'rect', snapEnds: true, connect: false, snapGrid: false, snapAngle: false, gridSize: 28, showGrid: false, showSides: true, rulers: false, mirror: false, mirrorX: 0, prop: 'ball', palm: false, trackpad: false, favs: ['#2f9447', '#7fb9e6', '#8a5a33', '#d8322c', '#efb810'], camSens: 1 };
-// Sound effects and muttering. The rest of the game talks like an excited kid; the animals could not care less.
+// What the animals yell. They are having the best day ever, even when they crash. Hardly any punctuation.
 const WORDS = {
-  land: ['oof', 'thud', 'plop', 'my butt', 'flump', 'meant to do that', 'boof'],
-  crash: ['bonk', 'ow', 'splat, i guess', 'oof', 'doink', 'ow. my everything', 'crumple', 'i live here now', 'blargh'],
-  finish: ['oh. i won', 'neat', 'is there a snack', 'ta da or whatever', 'ok bye'],
-  loop: ['wheee, i guess', 'swoosh or something', 'i saw my own tail', 'blurgh', 'round we go'],
-  flip: ['floop', 'was that a flip', 'whoopsie', 'flippity whatever'],
-  spring: ['boing', 'sproing', 'boing, i guess', 'boi-oi-oing', 'hello, sky'],
-  cannon: ['kaboom or whatever', 'fwoomp', 'pew', 'who lit that'],
-  star: ['yoink', 'mine', 'bling', 'ooh. shiny', 'going in my box'],
-  break: ['crunch', 'wasn’t me', 'kersplinter', 'it was like that already'],
-  portal: ['bloop', 'schloop', 'huh', 'where am i', 'that tickled'],
-  bell: ['ding', 'dong', 'ding, i suppose', 'someone get that'],
-  jump: ['wheee', 'fwoosh', 'la la la', 'i am a bird now', 'so high. ok'],
+  land: ['oof hehe', 'ow my butt hehe', 'nailed it', 'plop!', 'i did it', 'did you see that', 'ta da!'],
+  crash: ['bonk!', 'ow my everything hehe', 'splat!', 'again again', 'oopsie', 'doink!', 'that was awesome', 'crash boom bang', 'i’m okay!'],
+  finish: ['i won i won', 'ta daaa!', 'we did it!', 'best ride ever', 'woohoo!'],
+  loop: ['wheeee!', 'loopy loop!', 'i saw my own tail', 'round and round', 'so dizzy hehe'],
+  flip: ['floop!', 'i did a flip', 'flippity flip', 'woohoo!'],
+  spring: ['boing!', 'sproing!', 'boingy boingy', 'boi oi oing', 'hello sky!'],
+  cannon: ['kaboom!', 'fwoomp!', 'pew pew', 'i’m a rocket'],
+  star: ['yoink!', 'ooh shiny', 'got it got it', 'twinkly!', 'mine mine mine'],
+  break: ['crunch!', 'smashy smash', 'hehe oops', 'i’m so strong'],
+  portal: ['bloop!', 'schloop!', 'magic!', 'that tickled hehe', 'peekaboo'],
+  hop: ['hup!', 'i’m okay!', 'boop!', 'up we go', 'all better'],
+  bell: ['ding ding!', 'dingaling', 'i rang it'],
+  jump: ['wheeee!', 'i can fly', 'la la la', 'look at me', 'i’m a bird'],
 };
 export class Game {
   constructor(canvas) {
@@ -39,7 +40,7 @@ export class Game {
   applySettings() { const s = this.set; this.render.cr.contrast = s.contrast; if (this.wasC !== s.contrast) { this.wasC = s.contrast; this.render.cr.geo = new WeakMap(); this.render.flush(); } this.opt.camSens = s.camSens; this.audio.volumes(); this.ui?.applySettings(); this.prefsSave(); }
   // ---- pages ----
   openPage(p, o = {}) { if (p.id !== 'lesson') this.lesson?.end(); this.halt(); this.rec = null; this.recDirty = true; this.ghost = null; this.render.setPaper(p.paper); if (this.view === 'edit' && p.layers.some(l => l.hidden || l.locked)) p.layers = p.layers.map(l => ({ ...l, hidden: false, locked: false })); this.doc.load(p); this.sel.clear(); this.challenge = null; this.lockTools = null; this.dirty = false; this.opt.mirrorX = p.riders[0].x + 200; this.who = 0; this.render.fx.clear(); this.render.secrets.reset(); this.animPreview = null; if (o.fit !== false) { const b = pageBox(p); this.cam.fit({ x0: b.x0, y0: b.y0, x1: Math.min(b.x1, b.x0 + 2600), y1: Math.min(b.y1, b.y0 + 1500) }, 60, 0, 1.25); if (this.cam.z < 0.42) this.cam.go(p.riders[0].x + this.cam.w * 0.5, p.riders[0].y + this.cam.h * 0.22, 0.75, 0); } if (!o.temp) prefs.set('last', p.id); this.ui?.refresh(); }
-  async save(loud) { const p = this.doc.p; if (this.view === 'watch') return; if (this.example && !loud) return; try { const j = this.doc.toJSON(); if (!this.dirty && !loud) return; j.thumb = p.thumb = this.thumb(j).toDataURL('image/jpeg', 0.78); if (this.rec) p.secs = j.secs = Math.max(p.secs || 0, (this.rec.sim.S.finish || this.rec.end) / HZ); if (this.example) { this.example = false; } const ok = await this.saver.save(j); this.dirty = false; prefs.set('last', p.id); if (loud) this.toast(ok ? 'Saved it! It’s in My Notebook.' : 'Uh oh, this browser won’t let me save. Export your page if you want to keep it!'); this.ui?.saved(ok); } catch (e) { this.toast('Uh oh, that didn’t save. Export your page so you don’t lose it!'); } }
+  async save(loud) { const p = this.doc.p; if (this.view === 'watch') return; if (this.example && !loud) return; try { const j = this.doc.toJSON(); if (!this.dirty && !loud) return; j.thumb = p.thumb = this.thumb(j).toDataURL('image/jpeg', 0.78); if (this.rec) p.secs = j.secs = Math.max(p.secs || 0, (this.rec.sim.S.finish || this.rec.end) / HZ); if (this.example) { this.example = false; } const ok = await this.saver.save(j); this.dirty = false; prefs.set('last', p.id); if (loud) this.toast(ok ? 'Saved it! It’s in My Notebook' : 'Uh oh this browser won’t let me save, so export your page if you want to keep it!'); this.ui?.saved(ok); } catch (e) { this.toast('Uh oh that didn’t save, export your page so you don’t lose it!'); } }
   thumb(j, W = 320, H = 198) { const shot = j.cine?.find(k => k.follow === false); if (shot) { const w = 1220 / shot.z, h = w * H / W; return this.render.still(j, { x0: shot.x - w / 2, y0: shot.y - h / 2, x1: shot.x + w / 2, y1: shot.y + h / 2 }, W, H); } const s = j.riders[0], b = pageBox(j), w = Math.min(1500, Math.max(500, b.x1 - b.x0)), h = w * 0.62, cx = clamp(s.x + w * 0.36, b.x0 + w / 2 - 60, Math.max(b.x0 + w / 2, b.x1 - w / 2)); const cy = clamp(s.y + h * 0.22, b.y0 + h / 2, Math.max(b.y0 + h / 2, b.y1 - h / 2)); return this.render.still(j, { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 }, W, H); }
   engineFor(p) { const s = new PhysicsEngine([], p.riders); return s; }
   // ---- change handling ----
@@ -82,8 +83,8 @@ export class Game {
   // ---- riders ----
   setRiders(label, list, merge) { this.doc.apply(label, [], { riders: list }, merge); if (!this.tools.drag) this.flushEdit(); this.ui.refresh(); }
   patchRider(id, patch, label = 'Change rider', merge) { this.setRiders(label, this.doc.p.riders.map(r => r.id === id ? { ...r, ...patch } : r), merge); }
-  addRider(from) { const R = this.doc.p.riders, k = R.length; if (k >= MAX_RIDERS) return this.toast('That’s so many riders! ' + MAX_RIDERS + ' is all that fits.'); const b = from || R[k - 1], r = mkRider({ x: b.x - 26 * b.face, y: b.y, vx: b.vx, face: b.face, delay: Math.round((b.delay + 0.6) * 10) / 10, wait: from ? from.wait : 'time', look: from ? from.look : { animal: friendOf(R.map(q => q.look.animal)), decoC: ['#2c62c9', '#e8609c', '#2f9447', '#ee7d1a'][k % 4] }, ...(from ? { name: (from.name + ' 2').slice(0, 40) } : {}) }, k); this.setRiders('Add a rider', [...R, r]); this.tools.set('select'); this.sel.clear(); this.sel.start = r.id; this.ui.refresh(); }
-  dropRider(id) { const R = this.doc.p.riders; if (R.length < 2) return this.toast('Hey, somebody has to ride in the box!'); this.who = 0; this.sel.start = false; this.setRiders('Remove a rider', R.filter(r => r.id !== id)); }
+  addRider(from) { const R = this.doc.p.riders, k = R.length; if (k >= MAX_RIDERS) return this.toast('That’s so many riders! ' + MAX_RIDERS + ' is all that fits'); const b = from || R[k - 1], r = mkRider({ x: b.x - 26 * b.face, y: b.y, vx: b.vx, face: b.face, delay: Math.round((b.delay + 0.6) * 10) / 10, wait: from ? from.wait : 'time', look: from ? from.look : { animal: friendOf(R.map(q => q.look.animal)), decoC: ['#2c62c9', '#e8609c', '#2f9447', '#ee7d1a'][k % 4] }, ...(from ? { name: (from.name + ' 2').slice(0, 40) } : {}) }, k); this.setRiders('Add a rider', [...R, r]); this.tools.set('select'); this.sel.clear(); this.sel.start = r.id; this.ui.refresh(); }
+  dropRider(id) { const R = this.doc.p.riders; if (R.length < 2) return this.toast('Hey somebody has to ride in the box'); this.who = 0; this.sel.start = false; this.setRiders('Remove a rider', R.filter(r => r.id !== id)); }
   moveRider(id, d) { const a = this.doc.p.riders.slice(), i = a.findIndex(r => r.id === id), j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; this.setRiders('Reorder riders', a); }
   cineCam(dt, x, y, vx, vy) { const K = this.doc.p.cine, t = this.rec.step * DT, c = this.cam; let i = -1; for (let k = 0; k < K.length; k++) if (K[k].t <= t) i = k; const fits = clamp(Math.min(c.w / 1100, c.h / 760), 0.3, 1.25), goal = k => { if (k?.follow !== false) return null; const z = Math.max(k.z * fits, Math.min(k.z, 0.32)), rx = Math.max(0, 1180 / k.z - c.w / z) / 2, ry = Math.max(0, 660 / k.z - c.h / z) / 2; return { x: clamp(x, k.x - rx, k.x + rx), y: clamp(y, k.y - ry, k.y + ry), z }; }; // a small screen slides along instead of shrinking the riders to dots
     const k = K[Math.max(0, i)], q = i < 0 ? null : clamp((t - k.t) / Math.max(0.001, k.dur), 0, 1); if (i !== this.ck) { this.ck = i; this.cf = { x: c.x, y: c.y, z: c.z }; } const who = k?.who && this.doc.p.riders.findIndex(r => r.id === k.who); if (who > -1 && k.who) { const s = this.rec.sim; [x, y] = s.center(who); [vx, vy] = s.velocity(who); } const e = q === null ? 1 : k.ease === 'linear' ? q : k.ease === 'snap' ? 1 : q * q * (3 - 2 * q), g = i < 0 ? null : goal(k); if (g) { const f = this.cf || g; c.x = lerp(f.x, g.x, e); c.y = lerp(f.y, g.y, e); c.z = Math.exp(lerp(Math.log(f.z), Math.log(g.z), e)); c.reset(); } else c.follow(x, y - 18, vx, vy, dt, { zoom: (i < 0 ? 1.15 : k.z * 1.2), look: i < 0 ? 0.42 : k.look, sens: this.set.camSens }); }
@@ -93,7 +94,7 @@ export class Game {
     if (e.type === 'land') { if (e.v > 120) { f.dust(e.x, e.y, clamp(e.v / 40, 3, 16) | 0, '#7f8fb0', 90); } if (e.extra.air > 1.1) { r.cheer = 1; say('land'); } this.kick = Math.min(1, e.v / 600); }
     if (e.type === 'crash') { f.impact(e.x, e.y, 9, 34); if (!red) { f.puff(e.x, e.y, 7, '#b9b3ab'); f.dust(e.x, e.y, 18, '#d8322c', 160); f.chips(e.x, e.y, 6, ['#c48646', '#8a5a33']); } this.kick = 1; say('crash'); if (this.challenge) this.ui.goals(); }
     if (e.type === 'spring') { f.impact(e.x, e.y, 6, 18); if (e.extra != null) say('spring'); } if (e.type === 'break') { f.chips(e.x, e.y, 12, ['#8a5a33', '#a9713f', '#6d4424']); f.dust(e.x, e.y, 12, '#8a5a33', 130); this.audio.ui('tear'); say('break'); } if (e.type === 'rocket' && !red) f.dust(e.x - 6, e.y, 2, ['#d8322c', '#ee7d1a', '#efb810'][S.step % 3], 70); if (e.type === 'thud') f.dust(e.x, e.y, 5, '#9a948a', 80); if (e.type === 'shave') f.chips(e.x, e.y, 1, ['#efcf9d', '#d8322c']);
-    if (e.type === 'loop' || e.type === 'flip' || e.type === 'star' || e.type === 'portal' || e.type === 'bell') say(e.type); if (e.type === 'cannon') { f.puff(e.x, e.y, 9, '#8d929c'); f.impact(e.x, e.y, 10, 44); say('cannon'); } if (e.type === 'star') f.chips(e.x, e.y, 8, ['#f2c21c', '#ee7d1a']); if (e.type === 'jump' && S.step - (this.flightWord || 0) > 900 && e.v > 700) { this.flightWord = S.step; say('jump'); }
+    if (e.type === 'loop' || e.type === 'flip' || e.type === 'hop' || e.type === 'star' || e.type === 'portal' || e.type === 'bell') say(e.type); if (e.type === 'cannon') { f.puff(e.x, e.y, 9, '#8d929c'); f.impact(e.x, e.y, 10, 44); say('cannon'); } if (e.type === 'star') f.chips(e.x, e.y, 8, ['#f2c21c', '#ee7d1a']); if (e.type === 'jump' && S.step - (this.flightWord || 0) > 900 && e.v > 700) { this.flightWord = S.step; say('jump'); }
     if (e.type === 'finish') { r.cheer = 1.6; f.chips(e.x, e.y, 26, ['#d8322c', '#2c62c9', '#f2c21c', '#2f9447', '#e8609c']); say('finish'); } if (e.type === 'checkpoint') this.toast('You got the checkpoint!'); if (this.show && (e.type === 'finish' || e.type === 'crash') && this.rec.sim.riders.every(q => q.S.finish || q.S.crash || q.S.lost)) this.show.end = S.step + 330;
   }
   // ---- challenges ----
