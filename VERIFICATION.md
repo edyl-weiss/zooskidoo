@@ -74,3 +74,25 @@ Checked again in headless Chromium after the settings note was replaced by the s
 
 - New name on the cover, logo, browser tab, installed app, messages and file names. Older sections here use the old name, After Class.
 - The saved-pages database, page file tag and server header keep their old internal ids on purpose, so existing pages and exported files still open.
+
+## 2.6.0: tracks that draw pictures, and Vercel settings
+
+- Six new example tracks where the ridden line is the drawing: a cat and a fish, an elephant and a heart, a big-nosed man and a laughing face, a snail, a flower and a butterfly (three riders), a star and an alien. "Yay, It's Lunch!" and "The Biggest Hill EVER!" are gone. The other four stay, after the new ones.
+- Every example is ridden to its flag by the tests, for every rider. A test also checks that the camera is on each picture while it is being ridden.
+- While an unchanged example plays, the camera stands back to show the whole picture. Changing the page or moving the paper gives the normal camera back.
+- `tools/ride.mjs` rides a picture track and saves a drawing of the ride.
+- `vercel.json` points Vercel at `dist`. A clean build from the source zip was tested; a real Vercel deployment was not.
+
+## 2.7.0: twelve example tracks, no plain hills
+
+- The four older tracks (My Science Thing!, Oh No, a MONSTER!, No More School!, My First Track!) are gone. Six new ones come first: The Zoo Parade!, Upside Down Town!, Mister Crabby!, GULP! In a Whale!, The Circus! and The Magic Doors!
+- Every rider in all twelve reaches the flag in the tests, and the camera is on each picture while it is being ridden.
+- Watched each new track play in headless Chromium at 1280x800. Rides ran at real speed, 33 to 61 frames a second on a machine with no graphics card. Not checked on a real phone.
+
+## 2.8.0: everything drawn by hand
+
+- Gone from the interface: gradients used as shine, blurred shadows, metal pins and zipper, glossy color dots, thin even borders, rounded pills and dead-straight ruled lines.
+- Buttons, cards, sheets, the pencil case, crayon box, ruler and board are now shaky pen outlines with crayon scribbles (`src/rendering/Handmade.js`). Icons are redrawn with an unsteady line. The desk, notebook cover, title, app icon and paper lines are drawn with the game's own crayons.
+- White shine marks were taken off the fish bowl, sunglasses and weights. Each eye keeps one plain dot.
+- Two hard-edged gradients remain only as a way to color the used part of a slider; they do not look like gradients.
+- Checked in headless Chromium: cover, puzzles, settings, notebook, board, tutorial, puzzle card, timeline, sharing, new page, shortcuts and animal picker at 1280x800, and six of these at 390x844.

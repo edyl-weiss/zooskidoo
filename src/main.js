@@ -1,4 +1,5 @@
 import { Game } from './Game.js'; import { UI } from './ui/UI.js'; import { prefs } from './storage/SaveManager.js';
+import { paintUI } from './rendering/Handmade.js'; paintUI();
 const canvas = document.getElementById('page'), g = new Game(canvas), ui = new UI(g); window.afterClass = g;
 g.render.resize();
 const fonts = Promise.race([Promise.all(['20px "Gochi Hand"', '20px "Patrick Hand"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});

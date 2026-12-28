@@ -1,6 +1,6 @@
 // Endless notebook page. Everything is a function of world position, so it holds still.
 import { mk } from './CrayonRenderer.js';
-import { mulberry, hash2, clamp } from '../util.js';
+import { mulberry, hash2, clamp, noise1 } from '../util.js';
 import { PAPERS } from '../config.js';
 const noiseTile = (n, seed, fn) => { const c = mk(n, n), x = c.getContext('2d'), im = x.createImageData(n, n), r = mulberry(seed); fn(im.data, n, r); x.putImageData(im, 0, 0); return c; };
 export class PaperRenderer {
@@ -37,24 +37,24 @@ export class PaperRenderer {
     const P = this.p, z = v.z, w = v.w, h = v.h, X = -v.x * z, Y = -v.y * z; if (opt.tiles) this.sheetTiles(ctx, v); else this.sheet(ctx, v); ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (P.rule) {
       let st = P.rule; while (st * z < 7) st *= 4; const f = clamp((st * z - 5) / 14, 0.25, 1); ctx.fillStyle = P.line; const lw = Math.max(1, 1.15 * z), y0 = Math.floor(v.y / st);
-      for (let i = y0; i * st < v.y + h / z; i++) { ctx.globalAlpha = f * (0.62 + 0.2 * hash2(i, 5, 1)); ctx.fillRect(0, Math.round(i * st * z + Y - lw / 2), w, Math.round(lw)); }
-      if (P.grid) for (let i = Math.floor(v.x / st); i * st < v.x + w / z; i++) { ctx.globalAlpha = f * (0.62 + 0.2 * hash2(i, 6, 1)); ctx.fillRect(Math.round(i * st * z + X - lw / 2), 0, Math.round(lw), h); }
+      ctx.strokeStyle = P.line; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.2, 1.5 * z); const step = Math.max(46, 26 / z), x0 = Math.floor(v.x / step), y1 = v.y + h / z, x1 = v.x + w / z, amp = Math.min(1.7, st * 0.05); // ruled by hand: every line wanders a little
+      for (let i = y0; i * st < y1; i++) { ctx.globalAlpha = f * (0.5 + 0.3 * hash2(i, 5, 1)); ctx.beginPath(); for (let k = x0; (k - 1) * step < x1; k++) ctx.lineTo(k * step * z + X, (i * st + (noise1(k * step / 130, i * 13 + 4) - 0.5) * 2 * amp) * z + Y); ctx.stroke(); }
+      if (P.grid) { const sy = Math.floor(v.y / step); for (let i = Math.floor(v.x / st); i * st < x1; i++) { ctx.globalAlpha = f * (0.5 + 0.3 * hash2(i, 6, 1)); ctx.beginPath(); for (let k = sy; (k - 1) * step < y1; k++) ctx.lineTo((i * st + (noise1(k * step / 130, i * 17 + 9) - 0.5) * 2 * amp) * z + X, k * step * z + Y); ctx.stroke(); } }
     }
     ctx.globalAlpha = 1;
-    if (P.margin) { ctx.globalAlpha = 0.7; ctx.fillStyle = P.margin; for (const o of P.double ? [0, 5] : [0]) ctx.fillRect(Math.round(X + o * z), 0, Math.max(1, Math.round(1.4 * z)), h); ctx.globalAlpha = 1; }
+    if (P.margin) { ctx.globalAlpha = 0.75; ctx.strokeStyle = P.margin; ctx.lineWidth = Math.max(1.3, 1.9 * z); const step = Math.max(46, 26 / z); for (const o of P.double ? [0, 5] : [0]) { ctx.beginPath(); for (let k = Math.floor(v.y / step); (k - 1) * step < v.y + h / z; k++) ctx.lineTo((o + (noise1(k * step / 150, 71 + o) - 0.5) * 3.4) * z + X, k * step * z + Y); ctx.stroke(); } ctx.globalAlpha = 1; }
     if (!opt.noHoles && P.rule && !P.grid) for (const hy of [-300, 160, 620]) {
       const hx = X - 62 * z, y = Y + hy * z, R = 13 * z; if (hx < -R * 2 || hx > w + R * 2 || y < -R * 2 || y > h + R * 2) continue;
-      ctx.beginPath(); ctx.arc(hx, y, R, 0, 7); ctx.fillStyle = '#6d4a2e'; ctx.fill(); ctx.save(); ctx.clip(); ctx.beginPath(); ctx.arc(hx, y, R + 3 * z, 0, 7); ctx.lineWidth = 6 * z; ctx.strokeStyle = 'rgba(30,16,6,.45)'; ctx.arc(hx + 2 * z, y + 3 * z, R + 3 * z, 0, 7); ctx.stroke(); ctx.restore(); ctx.beginPath(); ctx.arc(hx, y, R + z * 0.6, 0, 7); ctx.lineWidth = Math.max(0.6, z * 0.8); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.stroke();
+const ring = (sd, turns, r) => { ctx.beginPath(); for (let k = 0; k <= 26; k++) { const a = sd + k / 26 * 6.283 * turns, q = r * (1 + (noise1(k * 0.6, sd * 9 + hy) - 0.5) * 0.16); ctx.lineTo(hx + Math.cos(a) * q, y + Math.sin(a) * q); } }; ring(0.4, 1, R); ctx.fillStyle = '#7c5636'; ctx.fill(); ctx.strokeStyle = '#4a321c'; ctx.lineWidth = Math.max(1, 1.7 * z); ring(1.1, 1.12, R); ctx.stroke();
     }
   }
-  // Creases, smudges, rubbed-out patches and dents from earlier pages: one possible mark per 760-unit cell.
+  // Rubbed-out patches and dents from earlier pages: one possible mark per 760-unit cell.
   marks(ctx, v) {
     const z = v.z, C = 760; if (z < 0.16) return; const dk = this.p.dark, x0 = Math.floor(v.x / C) - 1, x1 = Math.floor((v.x + v.w / z) / C) + 1, y0 = Math.floor(v.y / C) - 1, y1 = Math.floor((v.y + v.h / z) / C) + 1;
     for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
       const k = hash2(i, j, 77); if (k > 0.62) continue; const r = mulberry((i * 73856093) ^ (j * 19349663)), x = (i + r()) * C, y = (j + r()) * C, a = r() * 6.28; ctx.setTransform(z, 0, 0, z, (x - v.x) * z, (y - v.y) * z); ctx.rotate(a);
-      if (k < 0.16) { const L = 220 + r() * 300; for (const [o, c] of [[-1.2, dk ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.75)'], [0.9, 'rgba(90,70,40,.10)']]) { const g = ctx.createLinearGradient(-L, 0, L, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, c); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-L, o + 8); ctx.quadraticCurveTo(0, o - 12, L, o + 5); ctx.stroke(); } }
-      else if (k < 0.32) { ctx.scale(1, 0.4); const R = 50 + r() * 60, g = ctx.createRadialGradient(0, 0, 4, 0, 0, R); g.addColorStop(0, dk ? 'rgba(255,255,255,.05)' : 'rgba(70,70,80,.075)'); g.addColorStop(1, 'rgba(70,70,80,0)'); ctx.fillStyle = g; ctx.fillRect(-R, -R, R * 2, R * 2); }
-      else if (k < 0.45) { ctx.strokeStyle = dk ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.3)'; ctx.lineCap = 'round'; ctx.lineWidth = 13; ctx.beginPath(); for (let q = 0; q < 7; q++) ctx.lineTo((q % 2 ? 42 : -42) + r() * 12, q * 9 - 26); ctx.stroke(); ctx.fillStyle = dk ? 'rgba(220,200,200,.2)' : 'rgba(190,130,130,.35)'; for (let q = 0; q < 6; q++) { ctx.save(); ctx.translate(r() * 90 - 45, r() * 60 - 20); ctx.rotate(r() * 6); ctx.fillRect(0, 0, 3 + r() * 4, 1.1); ctx.restore(); } }
+      if (k < 0.32) continue;
+      if (k < 0.45) { ctx.strokeStyle = dk ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.3)'; ctx.lineCap = 'round'; ctx.lineWidth = 13; ctx.beginPath(); for (let q = 0; q < 7; q++) ctx.lineTo((q % 2 ? 42 : -42) + r() * 12, q * 9 - 26); ctx.stroke(); ctx.fillStyle = dk ? 'rgba(220,200,200,.2)' : 'rgba(190,130,130,.35)'; for (let q = 0; q < 6; q++) { ctx.save(); ctx.translate(r() * 90 - 45, r() * 60 - 20); ctx.rotate(r() * 6); ctx.fillRect(0, 0, 3 + r() * 4, 1.1); ctx.restore(); } }
       else { // dents from a drawing on the page before
         const draw = () => { const q = (k * 1e4 | 0) % 3; ctx.beginPath(); if (q === 0) for (let n = 0; n < 70; n++) ctx.lineTo(Math.cos(n * 0.32) * n * 0.6, Math.sin(n * 0.32) * n * 0.6); else if (q === 1) for (let n = 0; n <= 5; n++) ctx.lineTo(Math.cos(n * 2.513) * 34, Math.sin(n * 2.513) * 34); else for (let n = 0; n < 60; n++) ctx.lineTo(n * 3 - 90, Math.sin(n * 0.6) * 9 - (n > 30 ? 6 : 0)); ctx.stroke(); };
         ctx.rotate(-a * 0.93); ctx.lineWidth = 1.7; ctx.strokeStyle = dk ? 'rgba(0,0,0,.12)' : 'rgba(110,95,70,.075)'; draw(); ctx.translate(1.2, 1.4); ctx.strokeStyle = dk ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.55)'; draw();
