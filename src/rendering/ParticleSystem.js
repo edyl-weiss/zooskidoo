@@ -1,5 +1,5 @@
 // Crayon dust, pencil impact marks and handwritten reactions. Pooled and capped.
-import { INK } from './Sketch.js';
+import { INK, Sketch } from './Sketch.js';
 export class ParticleSystem {
   constructor(cr) { this.cr = cr; this.a = []; this.pool = []; this.words = []; this.lastWord = 0; this.t = 0; }
   add(o) { if (this.a.length > 420) this.pool.push(this.a.shift()); const p = this.pool.pop() || {}; Object.assign(p, { k: 'dust', x: 0, y: 0, vx: 0, vy: 0, r: 2, life: 0.6, t: 0, col: '#888', g: 200, a: 0 }, o); this.a.push(p); return p; }
@@ -10,8 +10,11 @@ export class ParticleSystem {
   word(t, x, y) { if (this.t - this.lastWord < 2.2) return; this.lastWord = this.t; this.words.push({ t, x, y, n: 0, a: (Math.random() - 0.5) * 0.3 }); if (this.words.length > 4) this.words.shift(); }
   clear() { this.a.length = 0; this.words.length = 0; }
   tick(dt) { this.t += dt; for (let i = this.a.length - 1; i >= 0; i--) { const p = this.a[i]; p.t += dt; if (p.t > p.life) { this.pool.push(p); this.a.splice(i, 1); continue; } p.vy += p.g * dt; p.vx *= 1 - dt * 1.5; p.x += p.vx * dt; p.y += p.vy * dt; } for (const w of this.words) w.n += dt; this.words = this.words.filter(w => w.n < 1.9); }
+  // Little uneven scraps, never neat squares
+  bit(ctx, r, n) { ctx.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 1.257 + n, q = r * (0.7 + ((n * 7.3 + i * 2.7) % 1) * 0.6); ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q * 0.8); } ctx.closePath(); ctx.fill(); }
   draw(ctx) {
-    for (const p of this.a) { const q = 1 - p.t / p.life; ctx.globalAlpha = q; if (p.k === 'dust') { ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.r, p.r * 0.8); } else if (p.k === 'puff') { ctx.globalAlpha = q * 0.5; ctx.fillStyle = this.cr.fill(p.col, 'streak'); ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.6 - q * 0.8), 0, 7); ctx.fill(); } else if (p.k === 'mark') { const a = 1 - q, c = Math.cos(p.a), s = Math.sin(p.a); ctx.strokeStyle = this.cr.dark ? '#e8e8e8' : INK; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p.x + c * p.r * (0.4 + a * 0.5), p.y + s * p.r * (0.4 + a * 0.5)); ctx.lineTo(p.x + c * p.r * (0.7 + a * 0.6), p.y + s * p.r * (0.7 + a * 0.6)); ctx.stroke(); } else { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a + p.t * 9); ctx.fillStyle = p.col; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore(); } }
+    const k = new Sketch(ctx, this.cr, 9);
+    for (const p of this.a) { const q = 1 - p.t / p.life; ctx.globalAlpha = q; if (p.k === 'dust') { ctx.fillStyle = p.col; ctx.save(); ctx.translate(p.x, p.y); this.bit(ctx, p.r * 0.62, p.life * 9); ctx.restore(); } else if (p.k === 'puff') { ctx.globalAlpha = q * 0.5; ctx.save(); ctx.translate(p.x, p.y); const R = p.r * (1.6 - q * 0.8); k.n = 3; k.fill(k.blob(0, 0, R, R * 0.9, 0.12), p.col, { hatch: 0, solid: false }); ctx.restore(); } else if (p.k === 'mark') { const a = 1 - q, c = Math.cos(p.a), s = Math.sin(p.a); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); k.n = 5; k.pen([p.r * (0.4 + a * 0.5), 0, p.r * (0.7 + a * 0.6), 0], INK, 1.9); ctx.restore(); } else { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a + p.t * 9); ctx.fillStyle = p.col; ctx.scale(1.2, 0.7); this.bit(ctx, p.r, p.life * 5 + p.r); ctx.restore(); } }
     for (const w of this.words) { ctx.globalAlpha = Math.min(1, w.n * 7, (1.9 - w.n) * 2.2); ctx.save(); ctx.translate(w.x, w.y - w.n * 9); ctx.rotate(w.a); const s = 1 + Math.max(0, 0.16 - w.n) * 2; ctx.scale(s, s); ctx.font = '30px "Gochi Hand", cursive'; ctx.textAlign = 'center'; ctx.fillStyle = this.cr.dark ? '#f3efe4' : '#45434a'; ctx.fillText(w.t, 0, 0); ctx.restore(); } ctx.globalAlpha = 1;
   }
 }

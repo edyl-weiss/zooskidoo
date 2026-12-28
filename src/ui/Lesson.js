@@ -1,3 +1,4 @@
+import { hw } from '../rendering/Lettering.js';
 // A quick first track with Scribble cheering you on: trace a hill, push play, then a red ramp and one big jump.
 import { h, icon } from './dom.js'; import { PosePreview } from './DressUp.js'; import { lessonPage, hillGuide, rampGuide, farSide, FLAG1 } from '../content/lesson.js'; import { isTrack } from '../editor/Document.js'; import { reversePts, uid, hyp } from '../util.js'; import { CHALLENGES } from '../content/challenges.js'; import { prefs } from '../storage/SaveManager.js';
 export class Lesson {
@@ -11,7 +12,7 @@ export class Lesson {
   end() { if (!this.on) return; this.on = false; this.g.lesson = null; this.g.opt.mat = 'classic'; document.body.classList.remove('lesson', 'l-crayons', 'l-talk'); }
   leave() { const g = this.g, first = this.first; prefs.set('taught', true); this.end(); g.example = false; if (first) this.ui.menus.start(true); else this.ui.menus.main(); }
   frame(ms) { const c = this.g.cam, b = this.box, top = c.w < 760 ? 190 : 150, z = Math.min((c.w - (c.w < 760 ? 24 : 190)) / (b.x1 - b.x0), (c.h - top - 110) / (b.y1 - b.y0), 1.5); c.go((b.x0 + b.x1) / 2 - (c.w < 760 ? 0 : 50 / z), (b.y0 + b.y1) / 2 - (top - 110) / 2 / z, z, ms); }
-  say(t, pose = 'idle') { this.words.textContent = t; this.extra.replaceChildren(); document.body.classList.toggle('l-talk', !!t); if (this.pv.pose !== pose) this.pv.set(pose); }
+  say(t, pose = 'idle') { this.words.replaceChildren(t ? hw(t) : ''); this.extra.replaceChildren(); document.body.classList.toggle('l-talk', !!t); if (this.pv.pose !== pose) this.pv.set(pose); }
   mine() { return this.g.doc.list.filter(i => !i.locked && i.kind === 'stroke' && isTrack(i)); }
   tip(L) { let b = null; for (const i of L) for (const k of [0, i.pts.length - 3]) if (!b || i.pts[k] > b[0]) b = [i.pts[k], i.pts[k + 1]]; return b; }
   // 0 draw the hill, 1 push play, 2 get the red crayon, 3 draw the ramp, 4 push play

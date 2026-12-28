@@ -1,6 +1,6 @@
 // Endless notebook page. Everything is a function of world position, so it holds still.
 import { mk } from './CrayonRenderer.js';
-import { mulberry, hash2, clamp, noise1 } from '../util.js';
+import { mulberry, hash2, clamp } from '../util.js';
 import { PAPERS } from '../config.js';
 const noiseTile = (n, seed, fn) => { const c = mk(n, n), x = c.getContext('2d'), im = x.createImageData(n, n), r = mulberry(seed); fn(im.data, n, r); x.putImageData(im, 0, 0); return c; };
 export class PaperRenderer {
@@ -36,16 +36,15 @@ export class PaperRenderer {
   draw(ctx, v, opt = {}) {
     const P = this.p, z = v.z, w = v.w, h = v.h, X = -v.x * z, Y = -v.y * z; if (opt.tiles) this.sheetTiles(ctx, v); else this.sheet(ctx, v); ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (P.rule) {
-      let st = P.rule; while (st * z < 7) st *= 4; const f = clamp((st * z - 5) / 14, 0.25, 1); ctx.fillStyle = P.line; const lw = Math.max(1, 1.15 * z), y0 = Math.floor(v.y / st);
-      ctx.strokeStyle = P.line; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.2, 1.5 * z); const step = Math.max(46, 26 / z), x0 = Math.floor(v.x / step), y1 = v.y + h / z, x1 = v.x + w / z, amp = Math.min(1.7, st * 0.05); // ruled by hand: every line wanders a little
-      for (let i = y0; i * st < y1; i++) { ctx.globalAlpha = f * (0.5 + 0.3 * hash2(i, 5, 1)); ctx.beginPath(); for (let k = x0; (k - 1) * step < x1; k++) ctx.lineTo(k * step * z + X, (i * st + (noise1(k * step / 130, i * 13 + 4) - 0.5) * 2 * amp) * z + Y); ctx.stroke(); }
-      if (P.grid) { const sy = Math.floor(v.y / step); for (let i = Math.floor(v.x / st); i * st < x1; i++) { ctx.globalAlpha = f * (0.5 + 0.3 * hash2(i, 6, 1)); ctx.beginPath(); for (let k = sy; (k - 1) * step < y1; k++) ctx.lineTo((i * st + (noise1(k * step / 130, i * 17 + 9) - 0.5) * 2 * amp) * z + X, k * step * z + Y); ctx.stroke(); } }
+      let st = P.rule; while (st * z < 7) st *= 4; const f = clamp((st * z - 5) / 14, 0.25, 1); ctx.fillStyle = P.line; const lw = Math.max(1, 1.4 * z), y0 = Math.floor(v.y / st);
+      for (let i = y0; i * st < v.y + h / z; i++) { ctx.globalAlpha = f * (0.62 + 0.2 * hash2(i, 5, 1)); ctx.fillRect(0, Math.round(i * st * z + Y - lw / 2), w, Math.round(lw)); }
+      if (P.grid) for (let i = Math.floor(v.x / st); i * st < v.x + w / z; i++) { ctx.globalAlpha = f * (0.62 + 0.2 * hash2(i, 6, 1)); ctx.fillRect(Math.round(i * st * z + X - lw / 2), 0, Math.round(lw), h); }
     }
     ctx.globalAlpha = 1;
-    if (P.margin) { ctx.globalAlpha = 0.75; ctx.strokeStyle = P.margin; ctx.lineWidth = Math.max(1.3, 1.9 * z); const step = Math.max(46, 26 / z); for (const o of P.double ? [0, 5] : [0]) { ctx.beginPath(); for (let k = Math.floor(v.y / step); (k - 1) * step < v.y + h / z; k++) ctx.lineTo((o + (noise1(k * step / 150, 71 + o) - 0.5) * 3.4) * z + X, k * step * z + Y); ctx.stroke(); } ctx.globalAlpha = 1; }
+    if (P.margin) { ctx.globalAlpha = 0.7; ctx.fillStyle = P.margin; for (const o of P.double ? [0, 5] : [0]) ctx.fillRect(Math.round(X + o * z), 0, Math.max(2, Math.round(2 * z)), h); ctx.globalAlpha = 1; }
     if (!opt.noHoles && P.rule && !P.grid) for (const hy of [-300, 160, 620]) {
       const hx = X - 62 * z, y = Y + hy * z, R = 13 * z; if (hx < -R * 2 || hx > w + R * 2 || y < -R * 2 || y > h + R * 2) continue;
-const ring = (sd, turns, r) => { ctx.beginPath(); for (let k = 0; k <= 26; k++) { const a = sd + k / 26 * 6.283 * turns, q = r * (1 + (noise1(k * 0.6, sd * 9 + hy) - 0.5) * 0.16); ctx.lineTo(hx + Math.cos(a) * q, y + Math.sin(a) * q); } }; ring(0.4, 1, R); ctx.fillStyle = '#7c5636'; ctx.fill(); ctx.strokeStyle = '#4a321c'; ctx.lineWidth = Math.max(1, 1.7 * z); ring(1.1, 1.12, R); ctx.stroke();
+ctx.beginPath(); ctx.arc(hx, y, R, 0, 7); ctx.fillStyle = '#7c5636'; ctx.fill();
     }
   }
   // Rubbed-out patches and dents from earlier pages: one possible mark per 760-unit cell.

@@ -6,8 +6,9 @@ import { PROPS } from '../physics/Props.js';
 import { uid, newSeed } from '../util.js';
 export class ToolManager {
   constructor(g, el) {
-    this.g = g; this.el = el; this.tool = 'crayon'; this.ptr = new Map(); this.drag = null; this.cursor = null; this.shape = null; this.space = false; this.penSeen = 0; el.style.touchAction = 'none';
-    const on = (t, f, o) => el.addEventListener(t, f, o); on('pointerdown', e => this.down(e)); on('pointermove', e => this.move(e)); on('pointerup', e => this.up(e)); on('pointercancel', e => this.up(e, true)); on('pointerleave', () => { if (!this.drag) this.cursor = null; }); on('contextmenu', e => e.preventDefault()); on('dblclick', e => this.dbl(e)); on('wheel', e => this.wheel(e), { passive: false });
+    this.g = g; this.el = el; this.tool = 'crayon'; this.ptr = new Map(); this.drag = null; this.cursor = null; this.shape = null; this.space = false; this.penSeen = 0; this.rubbed = -1e9; el.style.touchAction = 'none';
+    const on = (t, f, o) => el.addEventListener(t, f, o); on('pointerdown', e => this.down(e)); on('pointermove', e => this.move(e)); on('pointerup', e => this.up(e)); on('pointercancel', e => this.up(e, true)); on('pointerleave', () => { if (!this.drag) this.cursor = null; }); on('contextmenu', e => e.preventDefault()); addEventListener('contextmenu', e => { if (this.drag?.k === 'erase' || performance.now() - this.rubbed < 400) e.preventDefault(); }, true); // letting go over a button should not open the browser's menu
+    on('dblclick', e => this.dbl(e)); on('wheel', e => this.wheel(e), { passive: false });
   }
   set(t) { if (this.g.lockTools && !this.g.lockTools(t)) return; this.cancel(); this.tool = t; if (!['select', 'hand'].includes(t)) this.g.sel.clear(); this.g.ui.refresh(); this.g.audio.ui('pick'); }
   pos(e) { const r = this.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
@@ -17,8 +18,8 @@ export class ToolManager {
     const g = this.g; g.wake(); if (g.view === 'show') return g.ui.showBar?.(); if (g.view === 'watch') { const s = this.pos(e); this.ptr.set(e.pointerId, s); this.sx = s; this.moved = 0; this.drag = { k: 'pan', s }; if (this.ptr.size === 2) { const [a, b] = [...this.ptr.values()]; this.pinch = { d: hyp(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; } g.follow = false; g.ui.watcher.poke(); return; } const s = this.pos(e); this.ptr.set(e.pointerId, s); try { this.el.setPointerCapture(e.pointerId); } catch {} if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     if (e.pointerType === 'pen') this.penSeen = Date.now(); if (this.ptr.size === 2) { this.cancel(); const [a, b] = [...this.ptr.values()]; this.pinch = { d: hyp(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; g.userCam(); return; } if (this.ptr.size > 2) return;
     if (e.pointerType === 'touch' && g.opt.palm && Date.now() - this.penSeen < 20000 && !['hand'].includes(this.tool)) { this.drag = { k: 'pan', s }; return; }
-    if (e.button === 1 || this.space || this.tool === 'hand') { this.drag = { k: 'pan', s }; g.userCam(); this.el.style.cursor = 'grabbing'; return; } const w = g.cam.toWorld(...s), P = e.pressure || 0.5; this.sx = s; this.cursor = w;
-    if (e.button === 2) { if (this.shape?.multi) { this.finishPoly(); return; } this.context(w); return; }
+    const rub = e.button === 2 && !this.space; if (e.button === 1 || this.space || this.tool === 'hand' && !rub) { this.drag = { k: 'pan', s }; g.userCam(); this.el.style.cursor = 'grabbing'; return; } const w = g.cam.toWorld(...s), P = e.pressure || 0.5; this.sx = s; this.cursor = w;
+    if (rub) { if (this.shape?.multi) { this.finishPoly(); return; } this.moved = 0; g.sel.clear(); g.ui.refresh(); this.rub(w); return; } // the right button always erases, then the old tool comes back
     if (e.pointerType === 'touch') { clearTimeout(this.hold); this.hold = setTimeout(() => { if (this.moved < 6) { this.cancel(); this.context(w); navigator.vibrate?.(12); } }, 560); } this.moved = 0; if (g.state === 'play') { if (this.tool === 'select') g.pause(); }
     this.start(w, P, e);
   }
@@ -26,10 +27,11 @@ export class ToolManager {
   start(w, P, e) {
     const g = this.g, [x, y] = w, t = this.tool; this.token = uid('m');
     if (t === 'crayon' || t === 'pencil' || t === 'marker') { g.draw.begin(t, x, y, e.pointerType === 'pen' ? P : 0.8); this.drag = { k: 'draw' }; g.audio.drawStart(t, g.opt.mat); return; }
-    if (t === 'eraser') { this.drag = { k: 'erase', p: w }; g.audio.drawStart('eraser'); if (g.draw.erase(x, y, x, y, this.eraseR(), g.opt.eraseMode, this.token)) g.audio.crumb(); return; }
-    if (t === 'fill') return void (g.draw.fill(x, y) && g.audio.ui('scribble')); if (t === 'prop') return this.place(w); if (t === 'measure') { this.measure = [x, y, x, y]; this.drag = { k: 'measure' }; g.audio.ui('ruler'); return; }
+    if (t === 'eraser') return this.rub(w);
+    if (t === 'fill') return void (g.draw.fill(x, y) && g.audio.ui('scribble')); if (t === 'prop') return this.place(w);
     if (['line', 'curve', 'shape'].includes(t)) return this.shapeDown(w); if (t === 'select') return this.selDown(w, e);
   }
+  rub(w) { const g = this.g; this.token = uid('m'); this.drag = { k: 'erase', p: w }; g.audio.drawStart('eraser'); if (g.draw.erase(...w, ...w, this.eraseR(), g.opt.eraseMode, this.token)) g.audio.crumb(); }
   eraseR() { const o = this.g.opt; return (o.eraseMode === 'precise' ? 2.6 : o.eraseSize / 2) / this.g.cam.z; }
   // ---- straight lines, curves and fun lines ----
   kind() { const o = this.g.opt; return this.tool === 'line' ? 'line' : this.tool === 'curve' ? o.curve : o.shape in FUN ? o.shape : 'curve'; }
@@ -74,12 +76,12 @@ export class ToolManager {
     this.cursor = g.cam.toWorld(...s); this.over = true; g.render.secrets.cursor(...this.cursor); const D = this.drag; if (this.sx) this.moved = Math.max(this.moved || 0, hyp(s[0] - this.sx[0], s[1] - this.sx[1])); if (this.shape && (this.shape.multi || (this.shape.bend && D))) this.shapeMove(this.cursor); if (!D) return; if (this.moved > 6) clearTimeout(this.hold);
     if (D.k === 'pan') { g.cam.pan(s[0] - D.s[0], s[1] - D.s[1]); D.s = s; return; }
     if (D.k === 'draw') { const ev = e.getCoalescedEvents?.(); for (const q of ev?.length ? ev : [e]) { const w = g.cam.toWorld(...this.pos(q)); g.draw.move(w[0], w[1], q.pressure || 0.5, q.pointerType === 'pen'); } g.audio.drawMove(hyp(e.movementX || 0, e.movementY || 0), e.pressure || 0.5); return; }
-    const w = this.cursor; if (D.k === 'erase') { if (g.draw.erase(D.p[0], D.p[1], w[0], w[1], this.eraseR(), g.opt.eraseMode, this.token)) { g.audio.crumb(); g.render.secrets.erased(...w); } g.audio.drawMove(hyp(e.movementX || 0, e.movementY || 0), 0.6); D.p = w; return; } if (D.k === 'shape' || D.k === 'bend') return this.shapeMove(w); if (D.k === 'measure') { const p = g.draw.snap(...w, false, [this.measure[0], this.measure[1]]); this.measure[2] = p[0]; this.measure[3] = p[1]; return; }
+    const w = this.cursor; if (D.k === 'erase') { if (g.draw.erase(D.p[0], D.p[1], w[0], w[1], this.eraseR(), g.opt.eraseMode, this.token)) { g.audio.crumb(); g.render.secrets.erased(...w); } g.audio.drawMove(hyp(e.movementX || 0, e.movementY || 0), 0.6); D.p = w; return; } if (D.k === 'shape' || D.k === 'bend') return this.shapeMove(w);
     if (D.k === 'placed') { const it = g.doc.map.get(D.id); if (it && this.moved > 5) { const q = g.opt.snapGrid ? g.draw.snap(...w) : w; g.doc.apply('Place', [[it.id, { ...it, x: q[0], y: q[1] }]], null, this.token); } return; } this.selMove(w);
   }
   up(e, cancel) {
     const g = this.g; this.ptr.delete(e.pointerId); clearTimeout(this.hold); if (this.pinch) { if (this.ptr.size < 2) this.pinch = null; if (this.ptr.size) return; } const D = this.drag; this.drag = null; this.el.style.cursor = ''; if (!D || g.view === 'watch') return; if (cancel) return this.cancel(); const w = g.cam.toWorld(...this.pos(e)), S = g.sel; g.audio.drawStop();
-    if (D.k === 'draw') g.draw.end(...w); if (D.k === 'erase') g.flushEdit(); if (D.k === 'shape' || D.k === 'bend') this.shapeUp(w); if (D.k === 'rect') { const r = S.rect; S.rect = null; if (hyp(r.x1 - r.x0, r.y1 - r.y0) * g.cam.z > 4) S.set(S.inRect(r), D.add); } if (D.k === 'lasso') { const l = S.lasso; S.lasso = null; if (l.length > 8) S.set(S.inLasso(l), D.add); } if (['move', 'rot', 'scale'].includes(D.k)) S.commitXf({ move: 'Move', rot: 'Rotate', scale: 'Resize' }[D.k]); if (D.k === 'node' || D.k === 'start') g.flushEdit(); if (D.k === 'apath') this.pathing = false; if (['atrig', 'apiv', 'apath'].includes(D.k)) g.flushEdit(); if (D.k === 'placed' && g.doc.map.get(D.id)?.type === 'note') { this.set('select'); S.set([D.id]); g.ui.refresh(); return g.ui.tray.write(); } g.ui.refresh(); if (e.pointerType !== 'mouse') this.cursor = null;
+    if (D.k === 'draw') g.draw.end(...w); if (D.k === 'erase') { this.rubbed = performance.now(); g.flushEdit(); } if (D.k === 'shape' || D.k === 'bend') this.shapeUp(w); if (D.k === 'rect') { const r = S.rect; S.rect = null; if (hyp(r.x1 - r.x0, r.y1 - r.y0) * g.cam.z > 4) S.set(S.inRect(r), D.add); } if (D.k === 'lasso') { const l = S.lasso; S.lasso = null; if (l.length > 8) S.set(S.inLasso(l), D.add); } if (['move', 'rot', 'scale'].includes(D.k)) S.commitXf({ move: 'Move', rot: 'Rotate', scale: 'Resize' }[D.k]); if (D.k === 'node' || D.k === 'start') g.flushEdit(); if (D.k === 'apath') this.pathing = false; if (['atrig', 'apiv', 'apath'].includes(D.k)) g.flushEdit(); if (D.k === 'placed' && g.doc.map.get(D.id)?.type === 'note') { this.set('select'); S.set([D.id]); g.ui.refresh(); return g.ui.tray.write(); } g.ui.refresh(); if (e.pointerType !== 'mouse') this.cursor = null;
   }
   dbl() { const S = this.g.sel; if (this.shape?.multi) { this.shape.p = this.shape.p.slice(0, -2); this.finishPoly(); return; } if (this.tool === 'select' && S.size === 1 && S.items[0].kind === 'stroke') { S.nodes = !S.nodes; this.g.ui.refresh(); } else if (this.tool === 'select' && S.start) this.g.ui.dress(S.start); else if (this.tool === 'select' && S.items[0]?.type === 'note') this.g.ui.tray.write(); }
 }

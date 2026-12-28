@@ -64,17 +64,18 @@ export class PropRenderer {
     const R = name === 'mountain' ? 175 : name === 'school' || name === 'house' || name === 'ruler' ? 138 : 128, k = 2 ** L, c = mk(R * 2 * k, R * 2 * k), x = c.getContext('2d'); x.setTransform(k, 0, 0, k, R * k, R * k); ART[name](new Sketch(x, this.cr, name.length * 7 + name.charCodeAt(0)), p || {}, st); s = { c, R }; this.sp.set(key, s); if (this.sp.size > 160) this.sp.delete(this.sp.keys().next().value); return s;
   }
   put(ctx, name, p, z, x, y, a = 0, sc = 1, st = 0) { const s = this.sprite(name, p, z * sc, st); ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); if (sc !== 1) ctx.scale(sc, sc); ctx.drawImage(s.c, -s.R, -s.R, s.R * 2, s.R * 2); ctx.restore(); }
+  rope(k, a, b, col, w, n) { const c = k.c; c.save(); c.translate(a[0], a[1]); c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); k.n = n; k.pen([0, 0, hyp(b[0] - a[0], b[1] - a[1]), 0], col, w); c.restore(); }
   // ctx in world units. live: {sim, rec, A (interp)} while an engine exists. t: ambient time (0 = still)
   draw(ctx, p, z, t, live, env = {}) {
     const S = p.size || 1, a = p.rot || 0, k = new Sketch(ctx, this.cr, p.seed || 3), pos = live && ((i) => live.pos(i)), r = live?.rec, st = r ? live.sim.ps[r.k * 4] : 0; const at = f => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(a); ctx.scale(S, S); f(); ctx.restore(); };
     const solid = live && r && r.last > r.first;
     switch (p.type) {
       case 'ball': { const q = solid ? pos(r.first) : [p.x, p.y, 0]; this.put(ctx, 'ball', p, z, q[0], q[1], q[2], S); break; }
-      case 'pendulum': { const c = Math.cos(a), s = Math.sin(a), q = solid ? pos(r.first + 1) : [p.x - s * 120 * S, p.y + c * 120 * S, 0]; k.pen([p.x, p.y, q[0], q[1]], '#7a6a58', 2.2); k.shape(k.blob(p.x, p.y, 5), GRY, 1.5, { hatch: 0 }); this.put(ctx, 'weight', p, z, q[0], q[1], a, S); break; }
+      case 'pendulum': { const c = Math.cos(a), s = Math.sin(a), q = solid ? pos(r.first + 1) : [p.x - s * 120 * S, p.y + c * 120 * S, 0]; this.rope(k, [p.x, p.y], q, '#7a6a58', 2.4, 1); k.shape(k.blob(p.x, p.y, 5), GRY, 1.5, { hatch: 0 }); this.put(ctx, 'weight', p, z, q[0], q[1], a, S); break; }
       case 'block': case 'domino': case 'crayonbox': { let x = p.x, y = p.y, an = a; if (solid) { const q = [0, 1, 2, 3].map(i => pos(r.first + i)); x = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4; y = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4; an = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]); } this.put(ctx, PART[p.type], p, z, x, y, an, S); break; }
       case 'falling': case 'mover': case 'plane': case 'swing': case 'seesaw': {
         let x = p.x, y = p.y, an = a; if (solid) { const A = pos(r.first), B = pos(r.first + 1); x = (A[0] + B[0]) / 2; y = (A[1] + B[1]) / 2; an = Math.atan2(B[1] - A[1], B[0] - A[0]); }
-        if (p.type === 'swing') { const c = Math.cos(a), s = Math.sin(a), W = (u, v) => [p.x + (u * c - v * s) * S, p.y + (u * s + v * c) * S], l = W(-48, -115), rr = W(48, -115), h = 48 * S, A = [x - Math.cos(an) * h, y - Math.sin(an) * h], B = [x + Math.cos(an) * h, y + Math.sin(an) * h]; k.pen([...l, ...A], '#8a6a4a', 2); k.pen([...rr, ...B], '#8a6a4a', 2); k.pen([l[0] - 9, l[1], rr[0] + 9, rr[1]], WOOD, 5); }
+        if (p.type === 'swing') { const c = Math.cos(a), s = Math.sin(a), W = (u, v) => [p.x + (u * c - v * s) * S, p.y + (u * s + v * c) * S], l = W(-48, -115), rr = W(48, -115), h = 48 * S, A = [x - Math.cos(an) * h, y - Math.sin(an) * h], B = [x + Math.cos(an) * h, y + Math.sin(an) * h]; this.rope(k, l, A, '#8a6a4a', 2.2, 1); this.rope(k, rr, B, '#8a6a4a', 2.2, 4); k.pen([l[0] - 9, l[1], rr[0] + 9, rr[1]], WOOD, 5); }
         if (p.type === 'seesaw') this.put(ctx, 'seestand', p, z, p.x, p.y, a, S); if (p.type === 'mover' && !env.playing) { const c = Math.cos(p.dir || 0), s = Math.sin(p.dir || 0), g = p.range ?? 100; ctx.save(); ctx.setLineDash([5, 6]); ctx.lineWidth = 1.4; ctx.strokeStyle = '#6a7fa0'; ctx.beginPath(); ctx.moveTo(p.x - c * g, p.y - s * g); ctx.lineTo(p.x + c * g, p.y + s * g); ctx.stroke(); ctx.restore(); }
         this.put(ctx, p.type === 'seesaw' ? 'seeplank' : PART[p.type], p, z, x, y, an, S); break;
       }

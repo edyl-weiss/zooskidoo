@@ -2,6 +2,25 @@
 
 Checked on December 27, 2026, with version 2.0.0. The browser was headless Chromium on Linux with no graphics card and two processor cores. The server ran on the same machine.
 
+
+
+
+## 2.10.0: fewer things, better explained
+
+Taken out: the quiet page, three crayons (Ice, Breakaway, Charcoal), the pencil, marker, curve and measuring tools, the timeline, single steps, flight guessing, showcase, the speed readout, classroom noises, key changing, chapters, favorites and sorting in the notebook, picture cropping, wide ruled paper and the checkpoint toy. Added: a live ride and instructions for each crayon, and a tip for each toy that does something.
+
+Automated: each crayon's tiny ride works with that crayon, and for the ones that change the ride, fails or falls short with blue. Clicked through in headless Chromium at 1280x800 and 390x844. Settings saved by older versions and pages with retired crayons open safely. Not tested: real phones, Safari, Firefox.
+
+## 2.9.2: right button erases
+
+Holding the right mouse button erases with any tool, then the old tool comes back. Checked in headless Chromium with eight tools: it cuts the line, one undo restores it, the tool stays selected and the browser menu stays closed, also when letting go over a button.
+
+The words animals say when they crash, land or bump into things are now short and dry, and do not repeat back to back.
+
+## 2.9.1: moving parts in crayon
+
+Arms, legs, tails, faces, the fish and its bowl, dizzy stars, ropes, name flags, dust, chips and impact marks now use the same crayon fill and pencil outline as the bodies and the box. Physics is unchanged. Looked at: all six animals sitting, jumping, landing and crashed, close-ups across successive frames, and rides on light and dark paper. Not tested: real phones, Safari, Firefox.
+
 ## Version 2.4.0, new puzzles
 
 All 25 puzzles are new. Automated tests ride every known answer (59 in total, in `src/content/answers.js`), check that each puzzle has at least two answers that use different ideas, check that each bonus star can be won, and check that joining two ends with one straight line never wins in any crayon the puzzle allows. Winning, repeat wins, new ways, bonus stars, hints and wet paint were checked in headless Chromium. Difficulty was ordered by how often random tries of a known idea succeed. No children or other people have play-tested them.
@@ -96,3 +115,9 @@ Checked again in headless Chromium after the settings note was replaced by the s
 - White shine marks were taken off the fish bowl, sunglasses and weights. Each eye keeps one plain dot.
 - Two hard-edged gradients remain only as a way to color the used part of a slider; they do not look like gradients.
 - Checked in headless Chromium: cover, puzzles, settings, notebook, board, tutorial, puzzle card, timeline, sharing, new page, shortcuts and animal picker at 1280x800, and six of these at 390x844.
+
+## 2.9.0: clean objects, hand-drawn contents
+
+- Real objects are flat with clean edges: desk, notebook, note paper, ruler, pencil case, crayons, bulletin board. Paper lines are straight again. No blur, shine or thin outlines came back; shadows are flat shapes.
+- What is drawn stays shaky: buttons, boxes, highlights, icons, pictures and tracks.
+- Menu words, headings, puzzle names, the cover title and notes on pages are written with pen strokes (`src/rendering/Lettering.js`) instead of a font, so repeated letters differ. Names with characters it does not know fall back to the handwriting font. The easy-to-read font setting still shows plain text.
