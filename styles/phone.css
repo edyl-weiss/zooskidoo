@@ -51,3 +51,5 @@ canvas#page{touch-action:none}.ui,.sheet,.mainmenu{-webkit-touch-callout:none}
 [data-ph=p] .veil{padding:calc(10px + var(--st)) 10px calc(10px + var(--sb))}
 
 :is([data-ph=l],[data-ph=p]) .challenge .ui:has(.goals:not(.shut)) .tray,:is([data-ph=l],[data-ph=p]).challenge .ui:has(.goals:not(.shut)) .tray{display:none}
+[data-ph=l] .fixit{bottom:calc(74px + var(--sb));font-size:22px;padding:6px 16px}[data-ph=p] .fixit{bottom:calc(88px + var(--sb));font-size:23px}
+:is([data-ph=l],[data-ph=p]) .notes{gap:3px}:is([data-ph=l],[data-ph=p]) .notes button{flex:0 0 37px;width:37px;padding:0;height:46px}

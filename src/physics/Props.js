@@ -6,6 +6,7 @@ const D = Math.PI / 180;
 
 // f: what can be changed after placing. g: toolbox drawer. how: the tip. `old` toys left the box, but pages that have them keep them.
 export const PROPS = {
+  tune:      { name: 'Music note', how: 'Put it over your track and it plays when Scribble rides past! Use a whole bunch to make a song', g: 'physics', w: 40, h: 56, f: ['size'] },
   ramp:      { name: 'Wooden ramp', how: 'Ride up it and jump off the end!', g: 'physics', w: 130, h: 60, f: ['size'] },
   trampoline:{ name: 'Trampoline', how: 'Land on it and bounce! If you fall from higher you bounce higher', g: 'physics', w: 100, h: 34, f: ['size', 'str'] },
   spring:    { name: 'Spring', how: 'It goes boing when you roll over it', g: 'physics', w: 44, h: 40, f: ['size', 'str'] },
@@ -39,6 +40,10 @@ export const PROPS = {
   target:    { name: 'Bullseye', how: 'Try to land right in the middle, bullseye!', g: 'goals', w: 130, h: 14, f: ['size'] },
   bell:      { name: 'School bell', how: 'Bonk it and it goes ding', g: 'goals', w: 40, h: 46, f: ['size'] },
   checkpoint:{ name: 'Checkpoint', old: true, g: 'goals', w: 30, h: 60, cy: -30, f: ['size'] },
+  // Only puzzles use these three, so they aren't in the toolbox
+  button:    { name: 'Big button', old: true, g: 'physics', w: 60, h: 24, f: ['ch'] },
+  gate:      { name: 'Gate', old: true, g: 'physics', w: 24, h: 150, cy: -75, f: ['ch'] },
+  mouth:     { name: 'Hungry monster', old: true, g: 'goals', w: 150, h: 150, cy: -75, f: ['size'] },
   handoff:   { name: 'Tag', how: 'Ride past it and your friend who’s waiting gets to go', g: 'goals', w: 30, h: 60, cy: -30, f: ['size', 'to'] },
   sun:       { name: 'Sun', g: 'stickers', w: 130, h: 130, f: ['size'] },
   cloud:     { name: 'Cloud', g: 'stickers', w: 130, h: 60, f: ['size'] },
@@ -84,6 +89,7 @@ export function buildProp(b, p) {
     case 'paperclip': b.seg(-72, 0, 72, 0, M('ice'), 1, 1); break;
     case 'sharpener': b.poly(box(56, 38), M('sticky'), str); break;
     case 'barrier': b.seg(0, 40, 0, 0, M('breakaway'), 0.6 * str, 1); b.seg(0, 0, 0, -42, M('breakaway'), 0.6 * str, 1); break;
+    case 'gate': b.seg(0, 0, 0, -150, M('charcoal'), 1, 1); break;
     case 'target': b.seg(-60, 0, 60, 0, 8, 1); break;
     case 'ball': b.pt(0, 0, 1.6 * str, 16); break;
     case 'pendulum': { const a = b.pt(0, 0, 0, 0), c = b.pt(0, 120, 2.6 * str, 18); b.rod(a, c, 1); break; }

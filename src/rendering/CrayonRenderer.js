@@ -28,7 +28,7 @@ const KINDS = {
   charcoal: (t, f, m) => ss(0.4, 0.55, t + (m - 0.5) * 0.3) * 0.95 + 0.05,
 };
 export class CrayonRenderer {
-  constructor() { this.pats = new Map(); this.geo = new WeakMap(); this.fills = new WeakMap(); this.ctx = mk(1, 1).getContext('2d'); this.dark = false; }
+  constructor() { this.pats = new Map(); this.geo = new WeakMap(); this.fills = new WeakMap(); this.ctx = mk(1, 1).getContext('2d'); this.dark = false; this.flat = false; this.halo = false; }
   pattern(color, kind) {
     const key = color + kind; let p = this.pats.get(key); if (p) { this.pats.delete(key); this.pats.set(key, p); return p; }
     const { tooth, fine, low, mid } = fields(), c = mk(N, N), x = c.getContext('2d'), im = x.createImageData(N, N), d = im.data, [r, g, b] = rgb(color), fn = KINDS[kind];
@@ -82,13 +82,15 @@ export class CrayonRenderer {
       const m = W + 3; chunks.push({ core, lv, light, dots, mid, bw: B ? Math.max(pen ? 0.7 : 1.1, W / B * (cp ? 0.8 : 1.25)) : 0, x0: x0 - m, y0: y0 - m, x1: x1 + m, y1: y1 + m });
     }
   }
+  // On a photo every drawing gets a pale edge like a cut-out sticker, tucked under the wax, so it shows up on dark parts too
+  edge(ctx, s, G, al) { ctx.save(); ctx.globalCompositeOperation = this.flat ? 'source-over' : 'destination-over'; ctx.globalAlpha = 0.9 * al; ctx.strokeStyle = ctx.fillStyle = '#fffdf4'; if (s.fill) { ctx.lineWidth = 7; ctx.stroke(G.poly); ctx.globalAlpha = 0.6 * al; ctx.fill(G.poly); } else { const p = s.pts; ctx.lineWidth = s.width + 8; ctx.beginPath(); ctx.moveTo(p[0], p[1]); for (let i = 3; i < p.length; i += 3) ctx.lineTo(p[i], p[i + 1]); if (p.length < 6) ctx.lineTo(p[0] + 0.01, p[1]); ctx.stroke(); } ctx.restore(); }
   // Paints one stroke. `ctx` is already in world units; `box` is the visible world area.
   draw(ctx, s, scale, box, layer) {
     if (s.fill && s.cut?.length) { // rubbed-out coloured shape: paint aside, wipe the holes, then lay it down
       const W = ctx.canvas.width, H = ctx.canvas.height, c = this.side ||= mk(W, H); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const x = c.getContext('2d'), m = ctx.getTransform(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, W, H); x.setTransform(m); const { cut, ...whole } = s; this.draw(x, whole, scale, box, layer);
       x.globalCompositeOperation = 'destination-out'; x.beginPath(); for (let i = 0; i < cut.length; i += 3) { const r = cut[i + 2] * (0.92 + 0.14 * hash2(i, 3, s.seed)); x.moveTo(cut[i] + r, cut[i + 1]); x.arc(cut[i], cut[i + 1], r, 0, 6.3); } x.fill(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = this.dark || layer === 'fg' ? 'source-over' : 'multiply'; ctx.drawImage(c, 0, 0); ctx.restore(); return;
     }
-    const G = this.build(s), col = this.colorOf(s), al = s.opacity ?? 1, sd = 1 + s.seed % 89, tex = s.tex || 'crayon', mul = this.dark ? 'source-over' : 'multiply'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const G = this.build(s), col = this.colorOf(s), al = s.opacity ?? 1, sd = 1 + s.seed % 89, tex = s.tex || 'crayon', mul = this.dark || this.flat ? 'source-over' : 'multiply'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; if (this.halo) this.edge(ctx, s, G, al);
     if (s.fill) {
       if (layer === 'fg') { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.93 * al; const [r, g, b] = rgb(col), m = this.dark ? 0.35 : 0.72, to = this.dark ? 40 : 250; ctx.fillStyle = `rgb(${r + (to - r) * m | 0},${g + (to - g) * m | 0},${b + (to - b) * m | 0})`; ctx.fill(G.poly); }
       ctx.globalCompositeOperation = mul; ctx.globalAlpha = 0.5 * al; ctx.fillStyle = scale < 0.3 ? col : this.fill(col, tex === 'marker' ? 'marker' : 'body'); ctx.fill(G.poly);

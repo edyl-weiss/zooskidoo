@@ -4,7 +4,8 @@ import { Sketch, INK } from './Sketch.js';
 import { PROPS } from '../physics/Props.js';
 import { hyp } from '../util.js';
 const WOOD = '#c98f4e', RED = '#d8322c', BLUE = '#2c62c9', YEL = '#f2c21c', GRN = '#2f9447', PINK = '#f08fae', ORG = '#ee7d1a', PUR = '#7d46b8', GRY = '#8d929c', SKY = '#7fb9e6';
-const PCOL = [BLUE, ORG, GRN, PUR];
+export const TUNES = ['#e4473c', '#ee7d1a', '#f2c21c', '#3fa556', '#35a8a0', '#4b7fd8', '#8f5cc7', '#ec78ac'];
+const GATE = [BLUE, RED, GRN, ORG], PCOL = [BLUE, ORG, GRN, PUR];
 const box = (w, h, x = 0, y = 0) => [x - w / 2, y - h / 2, x + w / 2, y - h / 2, x + w / 2, y + h / 2, x - w / 2, y + h / 2];
 const ART = {
   ramp(k) { k.shape(k.poly([-65, 28, 65, -28, 65, 30, -65, 30]), WOOD, 2); for (const x of [-20, 20, 48]) k.pen([x, 30 - (x + 65) * 0.43 + 3, x, 29], '#8a5a33', 1.2); k.pen([-60, 25, 63, -24], '#8a5a33', 1.3); },
@@ -21,6 +22,11 @@ const ART = {
   paperclip(k) { k.line(k.poly([-72, 0, 66, 0, 74, 4, 76, 10, 72, 16, 64, 18, -50, 18, -58, 14, -58, 8, -50, 5, 48, 5], false, 0.4), '#8a95a8', 3); },
   sharpener(k) { k.shape(k.poly([-28, -19, 28, -19, 24, 19, -24, 19]), '#6d8fbf', 2); k.shape(k.poly([-20, -13, 12, -13, 8, 8, -16, 2]), '#d5dae2', 1.3, { hatch: 0.9, gap: 3 }); k.line(k.blob(-4, -4, 3, 3), INK, 1.3); for (let i = 0; i < 6; i++) k.pen([-24 + i * 9, -19, -20 + i * 9, -22], '#8a5a33', 1.6); },
   barrier(k, p, st) { if (st) { k.pen([-6, 40, -3, 26, 2, 30, 6, 40], '#8a5a33', 3); return; } for (let i = 0; i < 4; i++) k.shape(k.poly(box(20, 19, i % 2 ? 1 : -1, 31 - i * 20.5)), i % 2 ? '#c98f4e' : '#b67a3e', 1.6); k.pen([-6, -30, 2, -18, -4, -8, 5, 6, -2, 22], INK, 1.1); },
+  button(k, p, st) { const c = GATE[(p.ch || 1) - 1] || BLUE; k.shape(k.poly([-34, 12, -30, 2, 30, 2, 34, 12]), GRY, 1.8); k.shape(k.poly(st ? [-24, 2, -23, -3, 23, -3, 24, 2] : [-24, 2, -21, -13, 21, -13, 24, 2]), c, 2.2); },
+  gate(k, p) { const c = GATE[(p.ch || 1) - 1] || BLUE; for (let i = 0; i < 6; i++) k.shape(k.poly(box(20, 22, i % 2 ? 1 : -1, 62 - i * 25)), c, 1.8); k.pen([-3, 72, -2, 0, -3, -72], INK, 1.3); },
+  mouthtop(k) { k.shape(k.curve([-62, -46, -66, -78, -44, -112, -30, -140, -16, -118, 16, -120, 34, -142, 44, -110, 66, -78, 62, -46, 30, -50, 0, -48, -30, -50, -62, -46]), PUR, 2.6); for (const x of [-40, -14, 12, 38]) k.shape(k.poly([x - 11, -49, x + 11, -49, x, -33], true, 0.4), '#fffdf4', 1.4, { hatch: 0 }); for (const x of [-20, 20]) k.shape(k.blob(x, -86, 15, 16, 0.03), '#fffdf4', 1.8, { hatch: 0 }); },
+  mouthbase(k) { k.shape(k.poly([-56, -52, 56, -52, 52, -16, -52, -16]), '#4a1f38', 1.4); k.shape(k.blob(4, -20, 28, 9), PINK, 1.4); k.shape(k.curve([-64, -30, -40, -20, 0, -16, 40, -20, 64, -30, 62, -8, 54, 0, 30, -5, 14, 0, 0, -6, -16, 0, -32, -5, -54, 0, -62, -8, -64, -30]), PUR, 2.6); for (const x of [-28, 26]) k.shape(k.poly([x - 9, -20, x + 9, -20, x, -34], true, 0.4), '#fffdf4', 1.4, { hatch: 0 }); },
+  tune(k, p) { const c = TUNES[(p.ch || 1) - 1]; k.line(k.poly([13, 14, 14, -26], false, 0.5), INK, 3.6); k.shape(k.curve([14, -28, 24, -20, 26, -8, 21, -13, 14, -14, 14, -28]), c, 2); k.shape(k.blob(0, 15, 17, 13), c, 2.4); for (const x of [-6, 5]) k.fill(k.blob(x, 12, 1.9, 2.4), INK, { hatch: 0 }); k.pen([-5, 18, -1, 21, 5, 18], INK, 1.7); },
   target(k) { k.line(k.poly([-60, 0, 60, 0], false, 0.3), INK, 4); for (const [w, c] of [[56, RED], [38, '#fff7e8'], [20, RED]]) k.shape(k.blob(0, 6, w, w * 0.16, 0.02), c, 1.2, { hatch: 0 }); },
   ball(k) { k.shape(k.blob(0, 0, 15.5, 15.5, 0.02), ORG, 2); k.line(k.curve([-14, -5, 0, 1, 14, -5]), INK, 1.2); k.line(k.curve([-3, -15, 2, 0, -3, 15]), INK, 1.2); },
   weight(k) { k.shape(k.blob(0, 0, 17.5, 17.5, 0.025), '#5b6472', 2.2); k.text('10', 1, 2, 13, '#ffffff'); },
@@ -61,7 +67,7 @@ export class PropRenderer {
   clear() { this.sp.clear(); }
   sprite(name, p, z, st = 0) {
     const L = Math.max(-2, Math.min(3, Math.ceil(Math.log2(z) - 0.1))), key = name + '|' + (p?.ch || 0) + '|' + L + '|' + st; let s = this.sp.get(key); if (s) return s;
-    const R = name === 'mountain' ? 175 : name === 'school' || name === 'house' || name === 'ruler' ? 138 : 128, k = 2 ** L, c = mk(R * 2 * k, R * 2 * k), x = c.getContext('2d'); x.setTransform(k, 0, 0, k, R * k, R * k); ART[name](new Sketch(x, this.cr, name.length * 7 + name.charCodeAt(0)), p || {}, st); s = { c, R }; this.sp.set(key, s); if (this.sp.size > 160) this.sp.delete(this.sp.keys().next().value); return s;
+    const R = name === 'mountain' ? 175 : name === 'mouthtop' ? 150 : name === 'school' || name === 'house' || name === 'ruler' ? 138 : 128, k = 2 ** L, c = mk(R * 2 * k, R * 2 * k), x = c.getContext('2d'); x.setTransform(k, 0, 0, k, R * k, R * k); ART[name](new Sketch(x, this.cr, name.length * 7 + name.charCodeAt(0)), p || {}, st); s = { c, R }; this.sp.set(key, s); if (this.sp.size > 160) this.sp.delete(this.sp.keys().next().value); return s;
   }
   put(ctx, name, p, z, x, y, a = 0, sc = 1, st = 0) { const s = this.sprite(name, p, z * sc, st); ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); if (sc !== 1) ctx.scale(sc, sc); ctx.drawImage(s.c, -s.R, -s.R, s.R * 2, s.R * 2); ctx.restore(); }
   rope(k, a, b, col, w, n) { const c = k.c; c.save(); c.translate(a[0], a[1]); c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); k.n = n; k.pen([0, 0, hyp(b[0] - a[0], b[1] - a[1]), 0], col, w); c.restore(); }
@@ -70,7 +76,7 @@ export class PropRenderer {
     const S = p.size || 1, a = p.rot || 0, k = new Sketch(ctx, this.cr, p.seed || 3), pos = live && ((i) => live.pos(i)), r = live?.rec, st = r ? live.sim.ps[r.k * 4] : 0; const at = f => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(a); ctx.scale(S, S); f(); ctx.restore(); };
     const solid = live && r && r.last > r.first;
     switch (p.type) {
-      case 'ball': { const q = solid ? pos(r.first) : [p.x, p.y, 0]; this.put(ctx, 'ball', p, z, q[0], q[1], q[2], S); break; }
+      case 'ball': { if (st === 9) break; const q = solid ? pos(r.first) : [p.x, p.y, 0]; this.put(ctx, 'ball', p, z, q[0], q[1], q[2], S); break; }
       case 'pendulum': { const c = Math.cos(a), s = Math.sin(a), q = solid ? pos(r.first + 1) : [p.x - s * 120 * S, p.y + c * 120 * S, 0]; this.rope(k, [p.x, p.y], q, '#7a6a58', 2.4, 1); k.shape(k.blob(p.x, p.y, 5), GRY, 1.5, { hatch: 0 }); this.put(ctx, 'weight', p, z, q[0], q[1], a, S); break; }
       case 'block': case 'domino': case 'crayonbox': { let x = p.x, y = p.y, an = a; if (solid) { const q = [0, 1, 2, 3].map(i => pos(r.first + i)); x = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4; y = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4; an = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]); } this.put(ctx, PART[p.type], p, z, x, y, an, S); break; }
       case 'falling': case 'mover': case 'plane': case 'swing': case 'seesaw': {
@@ -85,6 +91,13 @@ export class PropRenderer {
       case 'star': if (st) break; this.put(ctx, 'star', p, z, p.x, p.y + (t ? Math.sin(t * 2.2 + p.x) * 2 : 0), a + (t ? Math.sin(t * 1.3 + p.y) * 0.1 : 0), S); break;
       case 'flag': { this.put(ctx, 'pole', p, z, p.x, p.y, a, S); const wind = Math.min(1, 0.25 + (env.speed || 0) / 700), T = t || 0; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(a); ctx.scale(S, S); const f = (u, v) => [2 + u * 44, -75 + v * 26 + Math.sin(u * 5 - T * (3 + wind * 7)) * 5 * u * wind + u * (1 - wind) * 7]; const cell = (u0, u1, v0, v1) => { const q = new Path2D(); q.moveTo(...f(u0, v0)); for (let i = 1; i <= 4; i++) q.lineTo(...f(u0 + (u1 - u0) * i / 4, v0)); for (let i = 4; i >= 0; i--) q.lineTo(...f(u0 + (u1 - u0) * i / 4, v1)); q.closePath(); return q; }; ctx.fillStyle = '#fffdf5'; ctx.fill(cell(0, 1, 0, 1)); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) k.fill(cell(i / 6, (i + 1) / 6, j / 3, (j + 1) / 3), INK, { hatch: 0, solid: false }); k.line(cell(0, 1, 0, 1), INK, 1.6); ctx.restore(); break; }
       case 'checkpoint': { this.put(ctx, 'cpole', p, z, p.x, p.y, a, S); ctx.save(); ctx.translate(p.x, p.y); ctx.scale(S, S); const w = Math.sin((t || 0) * 4) * 2; k.shape(k.poly([1, -51, 27, -43 + w, 1, -32]), st ? GRN : ORG, 1.6); ctx.restore(); break; }
+      case 'tune': { const T = st && live ? (live.sim.S.step - st) / 120 : 9, j = T < 0.6 && T >= 0 ? Math.sin(T / 0.6 * Math.PI) : 0; this.put(ctx, 'tune', p, z, p.x, p.y - j * 16 * S + (t ? Math.sin(t * 2 + p.x * 0.02) * 1.5 : 0), a + j * Math.sin(T * 26) * 0.2, S * (1 + j * 0.25)); break; }
+      case 'button': this.put(ctx, 'button', p, z, p.x, p.y, a, S, st ? 1 : 0); break;
+      case 'gate': { const T = st ? Math.min(1, (live.sim.S.step - live.sim.ps[r.k * 4 + 1]) / 50) : 0, up = 128 * (1 - (1 - T) ** 3); ctx.save(); ctx.globalAlpha = 1 - 0.55 * T; this.put(ctx, 'gate', p, z, p.x, p.y - (74 + up) * S, a, S); ctx.restore(); for (const s of [-1, 1]) k.line(k.poly([p.x + s * 17, p.y - 2, p.x + s * 17, p.y - 166], false, 0.4), GRY, 4); k.line(k.poly([p.x - 23, p.y - 166, p.x + 23, p.y - 166], false, 0.4), GRY, 5); break; }
+      case 'mouth': { // opens wide while it waits, then chews
+        const T = st ? (live.sim.S.step - live.sim.ps[r.k * 4 + 1]) / 120 : -1, gap = T < 0 ? 20 + (t ? Math.sin(t * 3) * 5 : 0) : T < 1.8 ? 4 + Math.abs(Math.sin(T * 9)) * -12 : -12; this.put(ctx, 'mouthbase', p, z, p.x, p.y, 0, S); this.put(ctx, 'mouthtop', p, z, p.x, p.y - gap * S, 0, S);
+        at(() => { const e = env.rider || [p.x - 100, p.y]; for (const x of [-20, 20]) { const Y = -86 - gap; if (T >= 0) k.line(k.curve([x - 9, Y + 3, x, Y - 5, x + 9, Y + 3]), INK, 2.6); else { const dx = e[0] - p.x, dy = e[1] - (p.y + Y * S), q = hyp(dx, dy) || 1; k.fill(k.blob(x + dx / q * 7, Y + dy / q * 7, 5.5), INK, { hatch: 0 }); } } }); break;
+      }
       case 'bell': { const ring = live && live.sim.ps[r?.k * 4 + 1] > live.sim.S.step ? Math.sin(env.time * 38) * 0.35 : 0; this.put(ctx, 'bell', p, z, p.x, p.y, a + ring, S); break; }
       case 'sun': { this.put(ctx, 'sun', p, z, p.x, p.y, t ? Math.sin(t * 0.4) * 0.05 : 0, S); const peek = t && (t % 9) < 0.35; this.put(ctx, 'shades', p, z, p.x, p.y + (peek ? 8 * S : 0), 0, S); if (peek) at(() => { k.fill(k.blob(-12, -7, 2.4), INK, { hatch: 0 }); k.pen([8, -7, 15, -7], INK, 2); }); break; }
       case 'cloud': this.put(ctx, 'cloud', p, z, p.x + (t ? Math.sin(t * 0.25 + p.x) * 6 : 0), p.y, a, S); break;

@@ -1,0 +1,15 @@
+// Twinkle Twinkle Little Star, played by riding it. The ride is worked out first and then every note is hung where the rider is on that beat.
+import { pen, prop } from './builder.js'; import { PhysicsEngine } from '../physics/PhysicsEngine.js'; import { mkAnim } from '../animation/Animation.js'; import { art, curve, shape, say, at } from './art.js';
+const A = [1, 1, 5, 5, 6, 6, 5, 0, 4, 4, 3, 3, 2, 2, 1, 0], B = [5, 5, 4, 4, 3, 3, 2, 0], TUNE = [...A, ...B, ...B, ...A], BEAT = 47, FIRST = 190, YEL = '#ffd84a';
+export const START = { x: -10, y: -5, vx: 90 }; let spots = null;
+const star = (x, y, r, id, o) => shape(Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.46 : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }).slice(0, 10), { color: YEL, anim: mkAnim('swing', { id, amt: 14, dur: 1.3 + (x % 7) * 0.1, loop: true, pivot: [x, y] }), ...o });
+export function song() {
+  const it = [], add = (...a) => it.push(...a.flat(9)), p = pen(-50, -4).line(80, 5).ease(460, 190); for (let i = 0; i < 12; i++) p.ease(330, 78 + (i % 3) * 10).ease(330, -46 - (i % 2) * 8); p.ease(500, 90).as('sticky', { str: 0.5 }).line(620, 0); add(p.end());
+  const flagX = p.x - 330, flagY = p.y - 28; if (!spots) { const s = new PhysicsEngine(it.map(i => ({ ...i })), START), L = []; for (let k = 0, b = 0; b < TUNE.length; k++) { s.step(); if (k === FIRST + b * BEAT) { const [x, y] = s.center(); L.push([x, y]); b++; } } spots = L; }
+  spots.forEach(([x, y], i) => { if (TUNE[i]) add(prop('tune', Math.round(x * 100) / 100, Math.round(y - 52 - TUNE[i] * 4), { ch: TUNE[i] })); });
+  const Y = x => { let b = spots[0]; for (const q of spots) if (Math.abs(q[0] - x) < Math.abs(b[0] - x)) b = q; return b[1]; }, W = spots.at(-1)[0];
+  for (let i = 0; i < 26; i++) { const x = 60 + i * W / 25, y = Y(x) - 260 - (i * 211 % 190); add(star(x, y, 16 + i * 7 % 15, 'tw' + i)); } for (let i = 0; i < 9; i++) { const x = 500 + i * W / 9; add(prop(i % 3 === 1 ? 'pine' : i % 3 ? 'tree' : 'house', x, Y(x) + 230, { size: 0.9, ch: i % 4 + 1 }), curve([[x - 260, Y(x) + 236], [x, Y(x) + 228], [x + 260, Y(x) + 238]], { color: '#5aa83c', width: 9 })); }
+  const mid = spots[30], mo = [mid[0], mid[1] - 430]; add(shape(at(...mo, [[30, -130], [-60, -110], [-120, -30], [-112, 60], [-50, 124], [40, 128], [92, 92], [20, 80], [-30, 24], [-28, -46], [6, -92]]), { color: YEL }), curve(at(...mo, [[-84, -6], [-74, 2], [-62, -4]]), { color: '#2d2b2e', width: 4 }), curve(at(...mo, [[-76, 40], [-60, 50], [-44, 42]]), { color: '#2d2b2e', width: 4 }), say(mo[0] + 120, mo[1] - 40, 'zzz', { size: 1.6, color: '#c9d7ee' }));
+  add(prop('flag', flagX, flagY), say(260, -150, 'twinkle twinkle', { size: 1.7, color: YEL }), say(flagX - 120, flagY - 190, 'little star!', { size: 1.5, color: YEL }));
+  return { it, frames: [[mid[0], mid[1] - 200, 1900, 980]], name: 'Twinkle Twinkle', paper: 'dark', start: START, note: 'Turn up the sound and press play! The track plays a song and you can change all the notes' };
+}

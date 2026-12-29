@@ -27,3 +27,10 @@
 
 .animals{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:.3em 0 .5em}.dside .animals{grid-template-columns:repeat(3,1fr);max-width:430px}.animals button{display:flex;flex-direction:column;align-items:center;padding:4px 2px 3px;background:#fffdf4;border:2px solid transparent;line-height:1.15}.animals canvas{width:100%;max-width:130px;height:auto}.animals button:hover{background:#fff3b8}.animals .on{border-color:var(--ink);background:#ffe98a}@media(max-width:620px){.animals{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:621px){.sheet.small .animals{grid-template-columns:repeat(3,1fr)}}
+
+.fromphoto i{display:grid;place-items:center;height:90px;background:#dcebf5;color:#29509a}
+.sendit{margin-bottom:1em}.linkrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.linkrow input{flex:1 1 220px;min-width:0;padding:.4em .6em;border:0;background:#fffdf4;font-size:max(16px,1em);text-overflow:ellipsis}.linkrow button{display:inline-flex;align-items:center;gap:6px}
+.placing .ui,.placing .turn{visibility:hidden}.challenge .photob,.lesson .photob{display:none}
+.placer{position:fixed;inset:0;z-index:40}.placepad{position:absolute;inset:0;touch-action:none;cursor:grab}.placepad:active{cursor:grabbing}
+.placebar{position:absolute;left:50%;bottom:calc(14px + var(--sb,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 16px);padding:8px 16px 12px;background:#fffdf4;border-radius:3px;box-shadow:2px 3px 0 rgba(66,40,14,.26);text-align:center}.placebar p{margin:0 0 6px}.placebar .acts{justify-content:center;margin:0;gap:8px}
+.linkrow .acts{margin:0;display:flex;gap:8px}

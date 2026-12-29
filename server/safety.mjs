@@ -3,7 +3,7 @@ export class Refuse extends Error { constructor(status, msg, extra) { super(msg)
 export const LIMITS = { items: 20000, numbers: 700000, props: 500, anims: 800, riders: 20 };
 // Drawing data only: every field is rebuilt from a whitelist, so nothing unexpected is stored.
 export function cleanCourse(raw) {
-  let p; try { p = validate(raw); } catch (e) { throw new Refuse(400, e.message); } let n = 0, props = 0, an = 0; if (p.items.length > LIMITS.items || (raw.project || raw).items.length > LIMITS.items) throw new Refuse(413, 'That page has too many drawings to share.');
+  let p; try { p = validate(raw); delete p.photo; } catch (e) { throw new Refuse(400, e.message); } let n = 0, props = 0, an = 0; if (p.items.length > LIMITS.items || (raw.project || raw).items.length > LIMITS.items) throw new Refuse(413, 'That page has too many drawings to share.');
   for (const i of p.items) { if (i.pts) n += i.pts.length + (i.cut?.length || 0); else if (PROPS[i.type].g !== 'stickers') props++; if (i.anim) an++; } if (n > LIMITS.numbers) throw new Refuse(413, 'That page has too many scribbles to share.'); if (props > LIMITS.props) throw new Refuse(413, 'That page has too many toys to share.'); if (an > LIMITS.anims) throw new Refuse(413, 'That page has too many moving things to share.');
   for (const k of ['thumb', 'fav', 'folder', 'challenge', 'id', 'shared']) delete p[k]; p.id = 'shared'; return p;
 }

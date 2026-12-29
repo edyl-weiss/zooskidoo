@@ -72,7 +72,7 @@ export class PhysicsEngine {
       for (const q of this.props) for (let i = q.first; i < q.last; i++) if (hyp(this.X[i] - c.p.x, this.Y[i] - c.p.y) < rr) { this.W[i] = 0; c.clamped = true; }
     }
   }
-  fresh(R) { return { step: 0, on: R.st.wait !== 'handoff' && !(R.st.delay > 0) ? 1 : 0, at: 0, crash: 0, float: 0, duck: 0, air: 0, spin: 0, turns: 0, lastA: R.st.rot || 0, airTurn: 0, aim: 0, airA: 0, flipping: 0, stroke: -9, arc: 0, launch: 0, port: 0, finish: 0, stars: 0, loops: 0, flips: 0, maxV: 0, maxAir: 0, hops: 0, airTotal: 0, dist: 0, inv: 0, still: 0, rest: 1e9, stuck: 0, lost: 0, bells: 0, targets: 0, check: 0, checkId: -1, broke: 0, landV: 0, g: 0, hat: 0, mats: 0, boom: 0, wasStroke: -9, wasArc: 0, wasTill: 0, maxG: 0, hitV: 0, duckHold: 0, fins: null, crashes: 0 }; }
+  fresh(R) { return { step: 0, on: R.st.wait !== 'handoff' && !(R.st.delay > 0) ? 1 : 0, at: 0, crash: 0, float: 0, duck: 0, air: 0, spin: 0, turns: 0, lastA: R.st.rot || 0, airTurn: 0, aim: 0, airA: 0, flipping: 0, stroke: -9, arc: 0, launch: 0, port: 0, finish: 0, stars: 0, loops: 0, flips: 0, maxV: 0, maxAir: 0, hops: 0, airTotal: 0, dist: 0, inv: 0, still: 0, rest: 1e9, stuck: 0, lost: 0, bells: 0, rung: 0, fed: 0, pressed: 0, targets: 0, check: 0, checkId: -1, broke: 0, landV: 0, g: 0, hat: 0, mats: 0, boom: 0, wasStroke: -9, wasArc: 0, wasTill: 0, maxG: 0, hitV: 0, duckHold: 0, fins: null, crashes: 0 }; }
   push(R) { const s = R.st, v = (s.vx || 0) * DT * R.d, c = Math.cos(s.rot || 0), n = Math.sin(s.rot || 0); for (let i = R.o; i < R.o + N_VEH; i++) { this.ox[i] = this.x[i] - v * c; this.oy[i] = this.y[i] - v * n; } }
   reset() {
     for (let i = 0; i < this.n; i++) { this.x[i] = this.ox[i] = this.rx[i] = this.X[i]; this.y[i] = this.ry[i] = this.oy[i] = this.Y[i]; this.w[i] = this.W[i]; this.rot[i] = 0; }
@@ -262,10 +262,20 @@ export class PhysicsEngine {
     }
   }
   sensors() {
-    const G = this.S, { ps, x, y } = this, T = G.step;
+    const G = this.S, { ps, x, y, ox, oy } = this, T = G.step;
     for (const q of this.props) {
       const p = q.p, a = q.k * 4, z = p.size || 1; if (p.type === 'portal') { this.portal(q); continue; }
-      if (p.type === 'bell') { if (T < ps[a + 1]) continue; for (let i = 0; i < this.n; i++) if (this.r[i] > 0 && !(i < this.nv && (i % N_VEH === HAT || !this.rider(i).S.on)) && hyp(x[i] - p.x, y[i] - p.y) < 20 * z + this.r[i]) { ps[a] = 1; ps[a + 1] = T + 90; G.bells++; if (i >= this.nv) G.boom++; this.ev('bell', p.x, p.y, 0, i >= this.nv); break; } continue; }
+      if (p.type === 'bell') { if (T < ps[a + 1]) continue; for (let i = 0; i < this.n; i++) if (this.r[i] > 0 && !(i < this.nv && (i % N_VEH === HAT || !this.rider(i).S.on)) && hyp(x[i] - p.x, y[i] - p.y) < 20 * z + this.r[i]) { if (!ps[a]) G.rung++; ps[a] = 1; ps[a + 1] = T + 90; G.bells++; if (i >= this.nv) G.boom++; this.ev('bell', p.x, p.y, 0, i >= this.nv); break; } continue; }
+      if (p.type === 'button') { if (!ps[a]) for (let i = 0; i < this.n; i++) if (this.r[i] > 0 && !(i < this.nv && (i % N_VEH === HAT || !this.rider(i).S.on)) && Math.abs(x[i] - p.x) < 30 * z + this.r[i] && Math.abs(y[i] - p.y) < 16 * z + this.r[i]) { this.press(q); break; } continue; }
+      // A hungry monster eats the first ball that comes near its mouth, and the ball stays in there
+      if (p.type === 'mouth') { if (!ps[a]) for (const b of this.props) { const i = b.first; if (b.p.type !== 'ball' || ps[b.k * 4] || hyp(x[i] - p.x, y[i] - (p.y - 42 * z)) > 44 * z) continue; ps[a] = 1; ps[a + 1] = T; ps[b.k * 4] = 9; this.w[i] = 0; x[i] = ox[i] = p.x; y[i] = oy[i] = p.y - 42 * z; G.fed++; this.ev('munch', p.x, p.y - 40 * z); break; } continue; }
+      // A music note plays the moment somebody (or a ball) passes over or under it. It only listens, it never pushes.
+      if (p.type === 'tune') {
+        let near = false; const by = (X, Y, X0) => Math.abs(Y - p.y) < 130 * z && (Math.abs(X - p.x) < 10 || (X - p.x) * (X0 - p.x) < 0);
+        for (const R of this.riders) if (R.S.on) { const [cx, cy] = this.center(R.k); if (by(cx, cy, cx - this.velocity(R.k)[0] * DT)) near = true; }
+        for (const b of this.props) if (b.p.type === 'ball' && by(x[b.first], y[b.first], ox[b.first])) near = true;
+        if (near) { if (T >= ps[a + 1]) { ps[a] = T; this.ev('tune', p.x, p.y, 0, p.ch || 1); } ps[a + 1] = T + 36; } continue;
+      }
       if (!['star', 'flag', 'checkpoint', 'cannon', 'handoff'].includes(p.type)) continue;
       for (const R of this.riders) {
         const S = R.S, o = R.o; if (!S.on) continue; const [cx, cy] = this.center(R.k), d = hyp(cx - p.x, cy - p.y); this.cur = R.k;
@@ -286,6 +296,11 @@ export class PhysicsEngine {
         }
       }
     } this.cur = -1;
+  }
+  // A button opens every gate of its own color for good. An open gate counts as broken, so rewinding puts it back.
+  press(q) {
+    const a = q.k * 4; this.ps[a] = 1; this.ps[a + 1] = this.S.step; this.S.pressed++; this.ev('press', q.p.x, q.p.y);
+    for (const g of this.props) if (g.p.type === 'gate' && (g.p.ch || 1) === (q.p.ch || 1) && !this.ps[g.k * 4]) { this.ps[g.k * 4] = 1; this.ps[g.k * 4 + 1] = this.S.step; for (let i = g.seg0; i < g.seg1; i++) if (!this.brokenSet[i]) { this.brokenSet[i] = 1; this.broken.push(i); } this.ev('gate', g.p.x, g.p.y - 60); }
   }
   portal(q) {
     const { ps, x, y, nb } = this, T = this.S.step, p = q.p, z = p.size || 1, to = this.props.find(o => o !== q && o.p.type === 'portal' && (o.p.ch || 1) === (p.ch || 1)); if (!to) return; const da = (to.p.rot || 0) - (p.rot || 0), c = Math.cos(da), s = Math.sin(da), rng = 26 * z;

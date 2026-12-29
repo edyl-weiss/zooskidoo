@@ -34,3 +34,13 @@ test('puzzles and examples only use crayons and toys that are in the box', () =>
   for (const t in PROPS) if (PROPS[t].g !== 'stickers' && !PROPS[t].old) assert.ok(PROPS[t].how, t + ' has a tip');
 });
 test('pages made with crayons that left the box still open the same', () => { const q = validate({ items: ['ice', 'breakaway', 'charcoal'].map(mat => ({ kind: 'stroke', mat, pts: [0, 0, 1, 50, 0, 1] })) }); assert.deepEqual(q.items.map(i => i.mat), ['ice', 'breakaway', 'charcoal']); });
+test('a button opens only its own gate, and rewinding shuts it again', async () => {
+  const { Recorder } = await import('../src/physics/Recorder.js'), { prop } = await import('../src/content/builder.js');
+  const go = ch => new Recorder([...pen(-60, 0).ease(460, 200).line(1400, 0).end(), prop('button', 600, 196, { ch }), prop('gate', 1000, 200, { ch: 1 })], [{ x: -10, y: -4, vx: 40 }]);
+  const a = go(1), b = go(2); a.seek(700); b.seek(700); assert.ok(a.sim.center(0)[0] > 1100, 'through the open gate'); assert.ok(b.sim.center(0)[0] < 1000, 'the other color stays shut');
+  const x = a.sim.center(0)[0]; a.seek(10); assert.equal(a.sim.S.pressed, 0); assert.equal(a.sim.broken.length, 0); a.seek(700); assert.equal(a.sim.center(0)[0], x);
+});
+test('every puzzle has a picture around it, and the picture is never solid', async () => { const { SCENES, scene } = await import('../src/content/scenes.js'); assert.deepEqual(Object.keys(SCENES).sort(), CHALLENGES.map(c => c.id).sort()); for (const c of CHALLENGES) { const S = scene(c.id); assert.ok(S.length > 3, c.id); assert.ok(!S.some(isPhysical), c.id); assert.ok(S.every(i => i.locked)); } });
+
+test('the musical example plays the whole song in time', () => { const p = example(12), s = new PhysicsEngine(p.items.filter(isPhysical), p.riders), L = []; while (!s.S.finish && s.S.step < 6000) { s.step(); for (const e of s.events) if (e.type === 'tune') L.push([s.S.step, e.extra]); } assert.equal(L.map(e => e[1]).join(''), '115566544332215544332554433211556654433221'); L.slice(1).forEach((e, i) => { const beats = i % 7 === 6 ? 2 : 1; assert.ok(Math.abs(e[0] - L[i][0] - 47 * beats) < 4, `note ${i}`); }); });
+test('a music note only listens: it never changes the ride, and one pass plays it once', async () => { const { prop } = await import('../src/content/builder.js'); const T = pen(-60, 0).ease(460, 200).line(900, 0).end(), go = extra => { const s = new PhysicsEngine([...T, ...extra], { x: -10, y: -4, vx: 40 }); let n = 0; for (let i = 0; i < 400; i++) { s.step(); n += s.events.filter(e => e.type === 'tune').length; } return [s.center(), n]; }; const a = go([]), b = go([prop('tune', 520, 130, { ch: 8 }), prop('tune', 700, 10)]); assert.deepEqual(a[0], b[0]); assert.equal(b[1], 1); });

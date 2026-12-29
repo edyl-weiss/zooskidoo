@@ -12,7 +12,7 @@ export class Recorder {
     const s = this.sim; s.step(); const n = s.S.step;
     if (n > this.end) {
       this.end = n; if (n % 4 === 0) for (let k = 0; k < s.nr; k++) { const c = s.center(k), v = s.velocity(k); this.paths[k].push(c[0], c[1], v[0], v[1]); }
-      for (const e of s.events) if (['land', 'crash', 'finish', 'loop', 'flip', 'checkpoint', 'star', 'bell', 'target', 'go', 'handoff'].includes(e.type)) this.marks.push({ type: e.type, step: n, x: e.x, y: e.y, v: e.v, rider: e.rider });
+      for (const e of s.events) if (['land', 'crash', 'finish', 'loop', 'flip', 'checkpoint', 'star', 'bell', 'press', 'munch', 'target', 'go', 'handoff'].includes(e.type)) this.marks.push({ type: e.type, step: n, x: e.x, y: e.y, v: e.v, rider: e.rider });
       this.box = union(this.box, s.bounds()); if (n % SNAP_EVERY === 0) { this.snaps.push(s.snapshot()); this.boxes.push(this.box); this.box = null; }
     }
     return s.events;

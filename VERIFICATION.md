@@ -10,6 +10,36 @@ Checked on December 27, 2026, with version 2.0.0. The browser was headless Chrom
 
 
 
+## 2.18.0: fix it right here, gentle hints, music notes
+
+After a ride goes wrong, a button takes the player to the spot with the rider waiting just before it, and Play carries on from there. It covers crashes, falling off the end, getting stuck and going nowhere new for 3.5 seconds.
+
+Puzzle hints start with only the beginning of an answer. After four failed tries the game offers one. Failed tries are counted until the page is closed and are not saved.
+
+Music notes (eight pitches) only listen for riders and balls, so they never change a ride. The thirteenth example track plays Twinkle Twinkle, and a test checks all 42 notes for order and timing.
+
+Checked in headless Chromium at 1280x800, 844x390 and 390x844, along with the earlier editor, tutorial, puzzle, photo and link checks.
+
+Not checked: how the notes sound on real speakers or phones (the tests only see that they are triggered), a real phone, Safari, Firefox, or a live Vercel deployment.
+
+## 2.17.0: draw on a photo, and share by link
+
+A photo (from the toolbar or New page) is shrunk to at most 1600 px and redrawn as a JPEG in the browser, which also drops its location data. It is stored with the page, in pictures, movies and course files. It is left out of links, course codes and anything sent to the optional server.
+
+Copy link (Share your page) packs the track into the part of the address after #, so nothing is uploaded. All twelve examples and an answer to all 25 puzzles were packed, opened again and rode exactly the same. Broken, tampered and oversized links are refused with a message. Example links are 4,000 to 22,000 characters, a simple track is about 600.
+
+Checked in headless Chromium at 1280x800, 844x390 and 390x844: picking, dragging, pinching, resizing, removing, undo, saving, a sideways photo, a file that isn't a photo, drawing on dark areas, opening a link as a new visitor, opening it twice.
+
+Not checked: a real phone's camera or photo library, HEIC photos, Safari, Firefox, how individual chat apps treat long links, or a live Vercel deployment.
+
+## 2.16.0: new puzzles
+
+Ten of the 25 puzzles were replaced and the other 15 kept their layouts (one got a longer floor). Every puzzle has a drawn scene (`src/content/scenes.js`). Three puzzle-only toys are new: button, gate and hungry monster.
+
+All 25 were solved by simulation in at least two different ways, each bonus star was won, no puzzle solves itself, and joining two ends with one straight line never works. The first known answer to each puzzle was also ridden in headless Chromium and won.
+
+Not checked: how hard or fun real children find them, a real phone, Safari, Firefox, or a live Vercel deployment.
+
 ## 2.15.0: phones, and a steadier box
 
 Phones get their own two layouts (sideways and upright), a note asking to turn the phone sideways, and a puzzle card that folds away. The box levels itself in the air and settles flat after landing on a corner.
