@@ -49,10 +49,10 @@ const wave = (t, w, a) => Math.sin(t * w) * a, slow = (t, a, b) => { const u = M
 const rain = (k, t, X, Y, w, h, n) => box(k, X, Y, w, h, () => { for (let i = 0; i < n; i++) { const y = Y - 40 + ((i * 53 + t * 190) % (h + 40)), x = X + 14 + (i * 47) % (w - 20); k.l([x, y, x - 6, y + 34], '#8ba3b0', 2.6); } });
 export const LIVE = {
   a2: (k, t) => { k.dog(362, 206, { s: 1.75, look: 1.4 + wave(t, 1.3, 0.4), sleep: blink(t), brow: t % 6 > 4.6 }); },
-  a3: (k, t) => { k.plant(662 + wave(t, 7, 2), 446, 0.5 + wave(t, 7, 0.05), 1.5); k.arm([[500, 440], [600, 425], [636 + wave(t, 7, 16), 350]], 11, '#fffdf6'); k.dog(430, 446, { s: 3.1, look: wave(t, 0.7, 1), sleep: blink(t) }); },
+  a3: (k, t) => { k.plant(662 + wave(t, 7, 2), 446, 0.5 + wave(t, 7, 0.05), 1.5); k.dog(430, 446, { s: 3.1, wag: wave(t, 7, 1), look: wave(t, 0.7, 1), sleep: blink(t) }); },
   b2: (k, t) => k.at(690, 500, () => k.at(-690, -500, () => { k.c2([540, 420, 620, 470, 740, 470, 850, 412], '#2c62c9', 13); k.p([590, 330, 720, 326, 770, 250, 812, 262, 806, 318, 760, 360, 738, 420, 612, 420], '#8fa6b8', 2.8); k.arm([[628, 410], [604, 456]], 9, '#8fa6b8'); k.arm([[726, 410], [748, 456]], 9, '#8fa6b8'); k.dot(790, 282, 4); k.fig('june', 668, 334, { sit: 1, s: 1.15, face: 1, mood: 'grin', L: [-30, -90], R: [48, -56] }); }), 1, wave(t, 2.6, 0.075)),
   c1: (k, t) => { const d = wave(t, 1.5, 4); k.steam(262 + d, 318 - (t * 8) % 7, 84); k.steam(500 - d, 326, 50, 0.6); if (t < 9) k.steam(716 + d, 300, 26 - Math.min(20, t * 2.2), 0.3); },
-  c2: (k, t) => k.o(338 + wave(t, 2.1, 30), 498, 44, 18, '#f2c79b', 2.4),
+  c2: (k, t) => k.at(338 + wave(t, 2.1, 30), 498, () => k.o(0, 0, 44, 18, '#f2c79b', 2.4)),
   d2: (k, t) => { // the clock goes round, everybody else goes home, and then it's the wrong person at the door
     const T = t || 99, m = 70 * Math.min(1, T / 4.6), A = q => [628 + Math.sin(q[0]) * q[1], 104 - Math.cos(q[0]) * q[1]]; rain(k, t, 48, 56, 214, 238, 16); rain(k, t + 3, 318, 56, 214, 238, 16); rain(k, t + 1, 752, 80, 138, 160, 8); k.l([628, 104, ...A([m / 60 * 6.2832, 38])], INK, 4); k.l([628, 104, ...A([(3 + m / 60) / 12 * 6.2832, 24])], INK, 5.5); k.dot(628, 104, 4);
     for (const [who, x, s0] of [['boy', 430, 0], ['man', 500, 0], ['girl', 380, 1.5], ['nurse', 440, 1.5]]) { const X = x + Math.max(0, T - s0 - 0.3) * 190; if (X < 830) k.fig(who, X, 560, { s: 1.15, face: 1, walk: true }); }
@@ -61,7 +61,7 @@ export const LIVE = {
   d3: (k, t) => { rain(k, t, 652, 42, 104, 166, 7); rain(k, t + 2, 764, 42, 104, 166, 7); const n = 1 + Math.floor(t * 1.6) % 3; for (let i = 0; i < n; i++) k.line(k.blob(534, 424, 26 + i * 17, 22 + i * 14, 0.02, -1.3, -0.3), '#7b8794', 2.6); },
   e2: (k, t) => { const u = slow(t, 1.2, 3.2), X = 640 - 82 * u, Y = 402 + 34 * u; k.at(X, Y, () => { k.c.scale(-1, 1); k.hand(0, 0, 0.35, '#d8322c', 1.1); }); },
   f3: (k, t) => { const P = [600, 410, 690, 470, 760, 400, 830, 470, 880, 540], u = t ? slow(t, 1, 4.5) : 1, n = Math.max(1, u * 4), Q = P.slice(0, Math.ceil(n) * 2 + 2), f = n - Math.floor(n) || 1, L = Q.length; Q[L - 2] = Q[L - 4] + (Q[L - 2] - Q[L - 4]) * f; Q[L - 1] = Q[L - 3] + (Q[L - 1] - Q[L - 3]) * f; k.c2(Q, '#3f6fb5', 4); },
-  i1: (k, t) => box(k, 374, 152, 332, 196, () => { const T = [[0, 120], [60, 150], [128, 110], [190, 156], [254, 124], [318, 146], [380, 116]]; for (const [x, H] of T) { const X = 340 + (((x - t * 26) % 446) + 446) % 446; k.l([X, 346, X, 346 - H * 0.4], '#8a5a33', 8); k.o(X, 346 - H * 0.72, 32, H * 0.36, '#2f9447', 2.2); } }),
+  i1: (k, t) => box(k, 374, 152, 332, 196, () => { const T = [[0, 120], [60, 150], [128, 110], [190, 156], [254, 124], [318, 146], [380, 116]]; for (const [x, H] of T) { const X = 340 + (((x - t * 26) % 446) + 446) % 446; k.at(X, 346, () => { k.l([0, 0, 0, -H * 0.4], '#8a5a33', 8); k.o(0, -H * 0.72, 32, H * 0.36, '#2f9447', 2.2, { gap: 6 }); }); } }),
   i3: (k, t) => k.roll(330, 230, 330, 190, { shift: 252 + t * 14, turn: 1 + t * 3 }),
   j1: (k, t) => k.roll(240, 130, 360, 190, { shift: 1380 - (t * 22) % 1260, turn: 2 - t * 5 }),
   j3: (k, t) => { const g = t ? 66 * (1 - slow(t, 0.5, 2.6)) : 0; k.moon(472 - g, 270, 200, { half: -1 }); k.moon(476 + g, 270, 200, { half: 1 }); },

@@ -2,7 +2,7 @@
 import { noise1, hyp, mulberry, rgb } from '../util.js'; import { write, toPath } from './Lettering.js';
 export const INK = '#3a383f';
 export class Sketch {
-  constructor(ctx, cr, seed = 1) { this.c = ctx; this.cr = cr; this.s = seed; this.n = 0; this.kind = 'body'; }
+  constructor(ctx, cr, seed = 1) { this.c = ctx; this.cr = cr; this.s = seed; this.n = 0; this.kind = 'body'; this.sc = 1; }
   // points as flat [x,y,...]; edges get a hand tremor
   poly(p, closed = true, wob = 0.8) {
     if (this.tidy) wob = 0;
@@ -18,13 +18,13 @@ export class Sketch {
   adj(col) { return this.raw ? col : this.cr.dark ? this.cr.colorOf({ color: col, mat: 'scenery' }) : col; }
   fill(path, color, o = {}) {
     if (this.tidy) { this.c.fillStyle = color; this.c.fill(path); return this; } // real things on the desk are flat and clean
-    const c = this.c, col = this.adj(color); c.save();
-    if (o.solid !== false) { const [r, g, b] = rgb(col), m = this.cr.dark ? 0.3 : 0.55, to = this.cr.dark ? 40 : 250; c.globalAlpha = o.a ?? 1; c.fillStyle = `rgb(${r + (to - r) * m | 0},${g + (to - g) * m | 0},${b + (to - b) * m | 0})`; c.fill(path); }
-    c.globalAlpha = (o.a ?? 1) * 0.72; c.fillStyle = this.cr.fill(col, this.kind, this.s + this.n); c.fill(path);
-    if (o.hatch !== 0 && this.kind !== 'marker') { c.clip(path); const b = o.box || [-140, -180, 140, 140], g = o.gap || 5, an = o.hatch ?? -0.8, R = hyp(b[2] - b[0], b[3] - b[1]) / 2, X = (b[0] + b[2]) / 2, Y = (b[1] + b[3]) / 2, r = mulberry(this.s * 7 + this.n * 3); c.translate(X, Y); c.rotate(an); c.beginPath(); for (let v = -R, k = 0; v < R; v += g, k++) { const w = (r() - 0.5) * g * 0.8; k % 2 ? (c.moveTo(R, v + w), c.lineTo(-R, v + g * 0.8 + w)) : (c.moveTo(-R, v + w), c.lineTo(R, v + g * 0.8 + w)); } c.globalAlpha = (o.a ?? 1) * 0.5; c.strokeStyle = this.cr.fill(col, 'streak', this.s); c.lineWidth = g * 0.78; c.stroke(); }
+    const c = this.c, col = this.adj(color), al = c.globalAlpha * (o.a ?? 1); c.save();
+    if (o.solid !== false) { const [r, g, b] = rgb(col), m = this.cr.dark ? 0.3 : 0.55, to = this.cr.dark ? 40 : 250; c.globalAlpha = al; c.fillStyle = `rgb(${r + (to - r) * m | 0},${g + (to - g) * m | 0},${b + (to - b) * m | 0})`; c.fill(path); }
+    c.globalAlpha = al * 0.72; c.fillStyle = this.cr.fill(col, this.kind, this.s + this.n, this.sc); c.fill(path);
+    if (o.hatch !== 0 && this.kind !== 'marker') { c.clip(path); const b = o.box || [-140, -180, 140, 140], g = (o.gap || 5) / this.sc, an = o.hatch ?? -0.8, R = hyp(b[2] - b[0], b[3] - b[1]) / 2, X = (b[0] + b[2]) / 2, Y = (b[1] + b[3]) / 2, r = mulberry(this.s * 7 + this.n * 3); c.translate(X, Y); c.rotate(an); c.beginPath(); for (let v = -R, k = 0; v < R; v += g, k++) { const w = (r() - 0.5) * g * 0.8; k % 2 ? (c.moveTo(R, v + w), c.lineTo(-R, v + g * 0.8 + w)) : (c.moveTo(-R, v + w), c.lineTo(R, v + g * 0.8 + w)); } c.globalAlpha = al * 0.5; c.strokeStyle = this.cr.fill(col, 'streak', this.s, this.sc); c.lineWidth = g * 0.78; c.stroke(); }
     c.restore(); return this;
   }
-  line(path, color = INK, w = 2, o = {}) { if (this.tidy) { const c = this.c; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = color; c.lineWidth = w; c.stroke(path); return this; } const c = this.c, col = this.adj(color); c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = this.cr.fill(col, o.pencil ? 'pencil' : 'body', this.s); c.globalAlpha = (o.a ?? 1) * 0.95; c.lineWidth = w; c.stroke(path); c.globalAlpha = (o.a ?? 1) * 0.55; c.translate(0.35 * w * 0.5, -0.3 * w * 0.5); c.lineWidth = w * 0.6; c.strokeStyle = this.cr.fill(col, 'streak', this.s + 5); c.stroke(path); c.restore(); return this; }
+  line(path, color = INK, w = 2, o = {}) { if (this.tidy) { const c = this.c; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = color; c.lineWidth = w; c.stroke(path); return this; } const c = this.c, col = this.adj(color), al = c.globalAlpha * (o.a ?? 1); if (this.sc > 1 && color === INK) w *= this.sc ** -0.6; c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = this.cr.fill(col, o.pencil ? 'pencil' : 'body', this.s, this.sc); c.globalAlpha = al * 0.95; c.lineWidth = w; c.stroke(path); c.globalAlpha = al * 0.55; c.translate(0.35 * w * 0.5, -0.3 * w * 0.5); c.lineWidth = w * 0.6; c.strokeStyle = this.cr.fill(col, 'streak', this.s + 5, this.sc); c.stroke(path); c.restore(); return this; }
   // A crayon noodle through points: arms, legs and tails. It is made in its own frame, so the wax moves with it and the wobble stays put.
   // w is the half width along it (0 to 1). from and to pick a part of it.
   noodle(pts, w, wob = 0.4, from = 0, to = 1, cap = true, round = false) {

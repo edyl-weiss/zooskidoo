@@ -10,6 +10,10 @@ Checked on December 27, 2026, with version 2.0.0. The browser was headless Chrom
 
 
 
+## 3.5.1: moving parts in crayon
+
+Checked December 31, 2026 in headless Chromium. The story dog's tail is a tail again. Moving pieces get the same crayon strokes, grain size and outline weight as the still ones, in all 18 moving pictures, the rides, the toys and the effects. Compared before and after side by side. Moving scenery is laid down as softly as the background. Physics is unchanged.
+
 ## 3.5.0: June's crayon faces
 
 Checked December 31, 2026 in headless Chromium. Twenty small drawings (faces, a heart, a duck, a moon, a crocodile) sit beside June's words in every caption, the opening note and the finished roll. They are hidden from screen readers, since the words already say it. When a page is too long the picture shrinks and the words keep their width. The story was played from an empty save to the stamp at 1280x800, 844x390 and 390x844.

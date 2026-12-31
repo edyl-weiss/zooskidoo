@@ -35,7 +35,8 @@ export class CrayonRenderer {
     for (let i = 0; i < N * N; i++) { const t = tooth[i], v = (low[i] - 0.5) * 26 + (t - 0.5) * 34; d[i * 4] = clamp(r + v, 0, 255); d[i * 4 + 1] = clamp(g + v, 0, 255); d[i * 4 + 2] = clamp(b + v, 0, 255); d[i * 4 + 3] = clamp(fn(t, fine[i], mid[i]), 0, 1) * 255; }
     x.putImageData(im, 0, 0); p = { p: this.ctx.createPattern(c, 'repeat'), c }; p.p.setTransform(new DOMMatrix([1 / TEX, 0, 0, 1 / TEX, 0, 0])); this.pats.set(key, p); if (this.pats.size > 90) this.pats.delete(this.pats.keys().next().value); return p;
   }
-  fill(color, kind, seed = 0) { const p = this.pattern(color, kind).p; if (seed) p.setTransform(new DOMMatrix([1 / TEX, 0, 0, 1 / TEX, (seed * 37) % 320, (seed * 91) % 320])); else p.setTransform(new DOMMatrix([1 / TEX, 0, 0, 1 / TEX, 0, 0])); return p; }
+  // sc: how much the drawing is being enlarged, so the wax grain can stay the same size
+  fill(color, kind, seed = 0, sc = 1) { const p = this.pattern(color, kind).p, q = 1 / (TEX * sc); p.setTransform(new DOMMatrix([q, 0, 0, q, seed ? (seed * 37) % 320 : 0, seed ? (seed * 91) % 320 : 0])); return p; }
   colorOf(s) { let c = s.color || (MATERIALS[s.mat] || MATERIALS.scenery).color; if (this.contrast && s.mat !== 'scenery') { const [r, g, b] = rgb(c); c = '#' + [r, g, b].map(v => Math.round(this.dark ? 255 - (255 - v) * 0.7 : v * 0.6).toString(16).padStart(2, '0')).join(''); } if (this.dark) { const [r, g, b] = rgb(c), l = (r * 2 + g * 3 + b) / 6; if (l < 120) { const k = (120 - l) / 255 + 0.22; c = '#' + [r, g, b].map(v => Math.round(v + (255 - v) * k).toString(16).padStart(2, '0')).join(''); } } return c; }
 
   // Precomputes the organic outline. Uses arc length + seed only, so it is identical forever.

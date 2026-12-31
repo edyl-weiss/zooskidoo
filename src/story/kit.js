@@ -7,6 +7,8 @@ export const WHO = {
   baker: { h: 196, r: 28, w: 1.2, coat: '#f4efe2', legs: '#6b5a4a', hair: 'hat', hc: '#fffdf5' }, nurse: { h: 194, r: 26, w: 0.98, coat: '#58b7bd', legs: '#58b7bd', hair: 'tail', hc: '#8a5a33' }, lib: { h: 192, r: 26, w: 0.98, coat: '#efb810', legs: '#7a4a3a', hair: 'curls', hc: '#a8623a' }, man: { h: 206, r: 26, w: 1.08, coat: '#8f8a86', legs: '#5a5560', hair: 'bald' }, boy: { h: 120, r: 25, w: 0.82, coat: '#ee7d1a', legs: '#4a5a8a', hair: 'short', hc: '#7a4a2a' }, girl: { h: 112, r: 25, w: 0.82, coat: '#e8609c', legs: '#6a4a8a', hair: 'tail', hc: '#3a2a22' }, friend: { h: 126, r: 25, w: 0.82, coat: '#58b7dd', legs: '#8a5a33', hair: 'curls', hc: '#3a2a22' }, hire: { h: 208, r: 26, w: 1.08, coat: '#2f9447', legs: '#6b5a4a', hair: 'cap', hc: '#efb810' },
 };
 export class Pic extends Sketch {
+  // Anything big enough to see gets crayon strokes, the same as the background does
+  fill(path, col, o = {}) { if (o.hatch === 0 && o.box && o.solid !== false && !o.flat) { const b = o.box, m = Math.min(b[2] - b[0], b[3] - b[1]) * this.sc; if (m > 14) o = { ...o, hatch: undefined, gap: Math.max(3.4, Math.min(8, m / 6)) }; } return super.fill(path, col, o); }
   box(b) { return { box: b, gap: Math.max(5, Math.min(11, Math.hypot(b[2] - b[0], b[3] - b[1]) / 45)) }; }
   r(x, y, w, h, col, lw = 2.2, o) { return this.shape(this.poly([x, y, x + w, y + 1, x + w - 1, y + h, x + 1, y + h - 1], true, 1.2), col, lw, { ...this.box([x, y, x + w, y + h]), ...o }); }
   // Wide side of the crayon, no outline
@@ -17,8 +19,13 @@ export class Pic extends Sketch {
   c2(pts, col = INK, w = 2.4, o) { return this.line(this.curve(pts, 0.6), col, w, o); }
   ring(x, y, rx, ry, col = INK, w = 2.2, o) { return this.line(this.blob(x, y, rx, ry ?? rx, 0.03), col, w, o); }
   dot(x, y, r = 3, col = INK) { return this.dab(this.blob(x, y, r, r, 0.05), col); }
-  arm(pts, w, col, lw = 2) { return this.shape(this.noodle(pts, () => w, 0.5, 0, 1, true, true), col, lw, { hatch: 0 }); }
-  at(x, y, f, s = 1, a = 0) { const c = this.c; c.save(); c.translate(x, y); if (a) c.rotate(a); if (s !== 1) c.scale(s, s); f(); c.restore(); return this; }
+  // Arms and legs bend, they don't snap: the joint gets rounded off
+  bend(pts) { if (pts.length !== 3) return pts; const [a, b, c] = pts, o = []; for (let i = 0; i <= 10; i++) { const t = i / 10, u = 1 - t, m = [b[0] * 1.5 - (a[0] + c[0]) / 4, b[1] * 1.5 - (a[1] + c[1]) / 4]; o.push([u * u * a[0] + 2 * u * t * m[0] + t * t * c[0], u * u * a[1] + 2 * u * t * m[1] + t * t * c[1]]); } return o; }
+  tube(pts, w, col, lw = 2, wob = 0.5) { const q = this.bend(pts), X = q.map(p => p[0]), Y = q.map(p => p[1]), W = Math.max(w(0.2), w(0.5), w(0.8)), b = [Math.min(...X) - W, Math.min(...Y) - W, Math.max(...X) + W, Math.max(...Y) + W], m = 2 * W * this.sc; return this.shape(this.noodle(q, w, wob, 0, 1, true, true), col, lw, m > 12 ? { box: b, gap: Math.max(3.4, Math.min(8, m / 4)) } : { hatch: 0 }); }
+  arm(pts, w, col, lw = 2) { return this.tube(pts, () => w, col, lw); }
+  // A fluffy one: thin where it starts, fat in the middle
+  plume(pts, w, col, lw = 2.2) { return this.tube(pts, t => w * (0.5 + 0.75 * Math.sin(Math.min(1, t * 1.02) * 2.75)), col, lw, 0.9); }
+  at(x, y, f, s = 1, a = 0) { const c = this.c, was = this.sc; c.save(); c.translate(x, y); if (a) c.rotate(a); if (s !== 1) { c.scale(s, s); this.sc = Math.max(0.5, was * s); } f(); this.sc = was; c.restore(); return this; }
   // ---- people ----
   head(who, x, y, o = {}) {
     const W = WHO[who], r = W.r, f = o.face ?? 1, hc = W.hc || HAIR, m = o.mood || 'smile'; this.at(x, y, () => {
@@ -46,9 +53,10 @@ export class Pic extends Sketch {
   hand(x, y, a, col, s = 1, L = 130) { return this.at(x, y, () => { this.arm([[-L, 4], [-L / 2, 2], [-18, 0]], 21, col); this.o(4, 0, 25, 20, SKIN, 2.4); for (const [X, Y, q] of [[27, -12, -0.2], [32, -2, 0], [29, 9, 0.2]]) this.arm([[8, Y * 0.8], [X, Y]], 6.4, SKIN); this.arm([[-2, -12], [8, -25], [18, -28]], 6.2, SKIN); }, s, a); }
   // ---- the Inspector ----
   dog(x, y, o = {}) { // chin on a sill at y (or his whole self with body:'sit' / 'lie')
-    const W = '#fffdf6', f = o.face ?? 1; return this.at(x, y, () => {
-      if (o.body === 'lie') { this.o(-f * 52, -20, 58, 24, W, 2.2, { gap: 7 }); this.arm([[-f * 104, -18], [-f * 126, -26], [-f * 128, -8]], 6, W); this.arm([[-f * 20, -8], [f * 18, -4]], 7, W); } if (o.body === 'sit') { this.p([-26, -30, 24, -30, 34, 44, -38, 44], W, 2.2); this.arm([[-14, 10], [-15, 46]], 7, W); this.arm([[12, 10], [13, 46]], 7, W); this.arm([[-36, 38], [-60, 30], [-62, 8]], 6, W); }
-      this.at(0, o.body ? -34 : -25, () => { this.shape(this.noodle([[-20, -14], [-37, -2], [-33, 20]], t => 7 + t * 4, 0.5), '#e9dfcf', 2, { hatch: 0 }); this.shape(this.noodle([[20, -14], [37, -2], [33, 20]], t => 7 + t * 4, 0.5), '#e9dfcf', 2, { hatch: 0 }); this.o(0, 0, 29, 25, W, 2.2, { gap: 7 }); this.o(f * 4, 11, 16, 11, '#fffdf6', 1.6, { hatch: 0 }); this.o(f * 4, 5, 6.5, 4.6, INK, 1.2, { hatch: 0 }); this.c2([f * 4 - 6, 14, f * 4, 12, f * 4 + 6, 14], INK, 1.8);
+    const W = '#ece2d2', f = o.face ?? 1; return this.at(x, y, () => {
+      if (o.wag !== undefined) { this.plume([[38, -20], [58, -26], [60 + o.wag * 5, -52]], 8.5, W); this.o(27, -15, 25, 21, W, 2.2, { gap: 6 }); } // his back end, behind him
+      if (o.body === 'lie') { this.o(-f * 52, -20, 58, 24, W, 2.2, { gap: 7 }); this.plume([[-f * 100, -20], [-f * 124, -30], [-f * 138, -14]], 7.5, W); this.arm([[-f * 20, -8], [f * 18, -4]], 7, W); } if (o.body === 'sit') { this.p([-26, -30, 24, -30, 34, 44, -38, 44], W, 2.2); this.arm([[-14, 10], [-15, 46]], 7, W); this.arm([[12, 10], [13, 46]], 7, W); this.plume([[-32, 34], [-58, 32], [-62, 8]], 7.5, W); }
+      this.at(0, o.body ? -34 : -25, () => { this.tube([[-20, -14], [-37, -2], [-33, 20]], t => 7 + t * 4, '#cdb999', 2); this.tube([[20, -14], [37, -2], [33, 20]], t => 7 + t * 4, '#cdb999', 2); this.o(0, 0, 29, 25, W, 2.2, { gap: 7 }); this.o(f * 4, 11, 16, 11, '#f7f1e6', 1.6, { hatch: 0 }); this.o(f * 4, 5, 6.5, 4.6, INK, 1.2, { hatch: 0 }); this.c2([f * 4 - 6, 14, f * 4, 12, f * 4 + 6, 14], INK, 1.8);
         const e = (o.look ?? f) * 3; if (o.sleep) { this.c2([-14, -4, -9, 0, -4, -4], INK, 2.2); this.c2([8, -4, 13, 0, 18, -4], INK, 2.2); } else { this.dot(-10 + e, -4, 3.2); this.dot(12 + e, -4, 3.2); } this.l([-16 + e, -13, -6 + e, -14], INK, 2.4); this.l([7 + e, o.brow ? -21 : -13, 18 + e, o.brow ? -18 : -12], INK, 2.4); if (o.badge) this.star(22, 24, 9, '#efb810'); if (o.sock) this.at(f * 5, 18, () => this.p([-6, 0, 8, 0, 7, 17, 20, 22, 17, 31, -3, 28], '#e8609c', 1.8, { gap: 4 })); }); if (!o.body && !o.nopaws) { this.o(-24, 0, 11, 7, W, 2, { hatch: 0 }); this.o(24, 0, 11, 7, W, 2, { hatch: 0 }); }
     }, o.s || 1, o.tip || 0);
   }
