@@ -10,6 +10,22 @@ Checked on December 27, 2026, with version 2.0.0. The browser was headless Chrom
 
 
 
+## 3.5.0: June's crayon faces
+
+Checked December 31, 2026 in headless Chromium. Twenty small drawings (faces, a heart, a duck, a moon, a crocodile) sit beside June's words in every caption, the opening note and the finished roll. They are hidden from screen readers, since the words already say it. When a page is too long the picture shrinks and the words keep their width. The story was played from an empty save to the stamp at 1280x800, 844x390 and 390x844.
+
+## 3.4.0: June tells it herself
+
+Checked December 30, 2026 in headless Chromium. All 37 captions and the opening note rewritten in June's own voice. The story was played from an empty save to the stamp at 1280x800, 844x390 and 390x844. Captions are longer, so the smallest phones scroll on some pages.
+
+## 3.3.0: the birthday
+
+Checked December 30, 2026 in headless Chromium at 1280x800, 844x390 and 390x844, from an empty save to the stamp. Dad's night job, June's ninth birthday and what she blames herself for now run through pages 1 to 8. No page shows or plays the accident.
+
+## 3.2.1: opening note
+
+Checked December 30, 2026 in headless Chromium at 1280x800, 844x390 and 390x844. The note before the story no longer says what happens. Details are behind a line you can open. Goals and hints were reworded, and every ride was won again in a browser.
+
 ## 3.2.0: people talk like people, and the story has music
 
 Checked December 30, 2026 in headless Chromium. The story was played from an empty save to the stamp at 1280x800, 844x390 and 390x844.

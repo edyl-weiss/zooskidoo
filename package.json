@@ -1,6 +1,6 @@
 {
   "name": "zoo-skidoo",
-  "version": "3.2.0",
+  "version": "3.5.0",
   "description": "A crayon physics sandbox on notebook paper",
   "type": "module",
   "scripts": {

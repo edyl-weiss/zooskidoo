@@ -39,7 +39,7 @@ export const TALK = {
   s1: [['june', 40, 190, 20, 'go go go!'], ['june', e => e.saw(1) >= 0, 652, 16, 'he did the eyebrow! did you see?'], ['dad', e => e.done, 1130, 170, 'Hey, right in the bag! Nice one.']],
   s2: [['mom', 60, 300, 40, 'Not too fast at the bottom, okay?'], ['june', 760, 830, -24, 'oh! now it’s the right way'], ['mom', e => e.done, 1010, 330, 'Ha! Look at that, perfect.']],
   s3: [['june', e => e.done, -430, 66, 'you can hardly hear them in here']],
-  s4: [['june', 560, 900, -150, 'wait. he’s not there'], ['may', e => e.done, 1330, 40, 'Oh, you’re soaked! Come in, come in.']],
+  s4: [['june', 50, 210, -20, 'he said three o’clock'], ['june', 560, 900, -150, 'wait. he’s not there'], ['may', e => e.done, 1330, 40, 'Oh, honey, you’re soaked. Come in, come in.']],
   s5: [['june', e => e.y < 148 && e.x > 600, 250, 96, 'that’s never gonna fit through the door'], ['june', e => e.y < -140, 230, -190, 'she gave him her fries! like all of them'], ['june', e => e.done, 1120, -470, 'oh, there’s the sky']],
   s6: [['june', e => e.saw(1) >= 0, 420, 420, 'wait, he’s cutting his OWN hair?'], ['june', e => e.saw(2) >= 0, 812, 176, 'he’s got a sock! whose sock is that'], ['dad', e => e.saw(3) >= 0, 1180, 70, 'Huh. Where do you think he’s taking that?'], ['june', e => e.done, 1692, 300, 'to the hotel, duh']],
   s7: [['june', 700, 780, 396, 'oh, I drew that! when I was like four'], ['dad', e => e.done, 1120, 160, 'Oh, you got it down! Thank you.']],
