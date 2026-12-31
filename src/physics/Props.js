@@ -44,6 +44,11 @@ export const PROPS = {
   button:    { name: 'Big button', old: true, g: 'physics', w: 60, h: 24, f: ['ch'] },
   gate:      { name: 'Gate', old: true, g: 'physics', w: 24, h: 150, cy: -75, f: ['ch'] },
   mouth:     { name: 'Hungry monster', old: true, g: 'goals', w: 150, h: 150, cy: -75, f: ['size'] },
+  // The story uses these
+  look:      { name: 'Something to see', old: true, g: 'goals', w: 90, h: 90, f: [] },
+  home:      { name: 'The end', old: true, g: 'goals', w: 90, h: 90, f: [] },
+  cue:       { name: 'Paw sign', old: true, g: 'goals', w: 44, h: 90, cy: -30, f: [] },
+  lift:      { name: 'Elevator', old: true, g: 'physics', w: 130, h: 20, f: [] },
   handoff:   { name: 'Tag', how: 'Ride past it and your friend who’s waiting gets to go', g: 'goals', w: 30, h: 60, cy: -30, f: ['size', 'to'] },
   sun:       { name: 'Sun', g: 'stickers', w: 130, h: 130, f: ['size'] },
   cloud:     { name: 'Cloud', g: 'stickers', w: 130, h: 60, f: ['size'] },
@@ -101,7 +106,7 @@ export function buildProp(b, p) {
       const la = b.pt(-80, 0, 0, 0), lc = b.pt(80, 0, 0, 0), lim = 40 * b.s; b.rod(a, la, 0.8, 1, lim); b.rod(c, lc, 0.8, 1, lim); break;
     }
     case 'swing': { const [a, c] = plank(96, 2), l = b.pt(-48, -115, 0, 0), r = b.pt(48, -115, 0, 0); b.rod(a, l, 1); b.rod(c, r, 1); break; }
-    case 'falling': case 'mover': case 'plane': plank(p.type === 'plane' ? 104 : 90, 0, 5); break;
+    case 'falling': case 'mover': case 'plane': case 'lift': plank(p.type === 'plane' ? 104 : 90, 0, 5); break;
   }
 }
 export { rot };

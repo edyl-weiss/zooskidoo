@@ -38,7 +38,7 @@ export class DrawingManager {
   make(tool, pts, extra) { return { id: uid('s'), kind: 'stroke', str: 1, two: false, fill: false, off: 0, locked: false, group: null, ctrl: null, seed: newSeed(), ...this.style(tool), pts: round(pts), ...extra }; }
   commit(strokes, label = 'Draw') {
     const g = this.g, lay = g.doc.layer(strokes[0].layer); if (lay.locked) { g.toast('The “' + lay.name + '” layer is locked, unlock it first'); return null; } if (lay.hidden) { g.toast('The “' + lay.name + '” layer is hiding, show it first'); return null; }
-    if (g.challenge?.paint) { const L = strokes.flatMap(s => dodge(g.challenge, s)); if (L.length !== strokes.length || L.some((s, i) => s !== strokes[i])) g.toast(L.length ? 'Uh oh the wet paint ate that part' : 'Careful, that’s wet paint! You can’t draw there'); strokes = L; if (!strokes.length) return null; }
+    if (g.challenge?.paint) { const L = strokes.flatMap(s => dodge(g.challenge, s)); if (L.length !== strokes.length || L.some((s, i) => s !== strokes[i])) g.toast(L.length ? g.challenge.story ? 'The rain washed that part off' : 'Uh oh the wet paint ate that part' : g.challenge.story ? 'That street is all rainy, go through the arcade' : 'Careful, that’s wet paint! You can’t draw there'); strokes = L; if (!strokes.length) return null; }
     if (this.o.mirror) strokes = strokes.concat(strokes.map(s => { const m = 2 * this.o.mirrorX, pts = s.pts.slice(); for (let i = 0; i < pts.length; i += 3) pts[i] = m - pts[i]; const t = { ...s, id: uid('s'), seed: newSeed(), pts: isTrack(s) ? rev(pts) : pts, ctrl: null }; return t; }));
     g.doc.apply(label, strokes.map(s => [s.id, s])); if (!strokes[0].fill) g.render.secrets?.drew(strokes[0].mat, pathLen(strokes[0].pts)); return strokes;
   }

@@ -1,7 +1,7 @@
 // Builds dist/ (static site) and dist-single/ (one self-contained HTML file).
 import { build } from 'esbuild'; import { readFileSync, writeFileSync, rmSync, mkdirSync, cpSync } from 'node:fs';
 const js = (await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: 'es2021', write: false, legalComments: 'none' })).outputFiles[0].text, html = readFileSync('index.html', 'utf8');
-const css = ['main', 'toolbar', 'menus', 'online', 'handmade', 'responsive', 'phone'].map(f => readFileSync(`styles/${f}.css`, 'utf8')).join('\n'); for (const d of ['dist', 'dist-single']) { rmSync(d, { recursive: true, force: true }); mkdirSync(d); }
+const css = ['main', 'toolbar', 'menus', 'online', 'handmade', 'responsive', 'phone', 'story'].map(f => readFileSync(`styles/${f}.css`, 'utf8')).join('\n'); for (const d of ['dist', 'dist-single']) { rmSync(d, { recursive: true, force: true }); mkdirSync(d); }
 const strip = html.replace(/<link rel="stylesheet"[^>]*>\n/g, '');
 mkdirSync('dist/assets/fonts', { recursive: true }); cpSync('assets/fonts', 'dist/assets/fonts', { recursive: true }); writeFileSync('dist/game.js', js); writeFileSync('dist/style.css', css.replaceAll('../assets/', 'assets/')); writeFileSync('dist/index.html', strip.replace('</head>', '<link rel="stylesheet" href="style.css">\n</head>').replace('<script type="module" src="src/main.js"></script>', '<script src="game.js"></script>'));
 // Offline install: a manifest and a service worker that keeps this exact version

@@ -10,6 +10,39 @@ Checked on December 27, 2026, with version 2.0.0. The browser was headless Chrom
 
 
 
+## 3.2.0: people talk like people, and the story has music
+
+Checked December 30, 2026 in headless Chromium. The story was played from an empty save to the stamp at 1280x800, 844x390 and 390x844.
+
+- Every spoken line was rewritten. Some people now cut each other off, and the next line comes in early when they do.
+- Every picture and ride has a cue, all made in the browser. Each cue was rendered to audio: no clipping, and every instrument measured within one cent of pitch.
+- Page 8's first picture scrolls a little on the smallest phone size (667x375 and 375x667). The other pages fit.
+- Nobody has listened to it. Whether each cue suits its scene needs a person with speakers. Also not tested: real phones, Safari, Firefox.
+
+## 3.1.0: a story that holds together
+
+Checked December 30, 2026 in headless Chromium at 1280x800, 844x390 and 390x844: the whole story from an empty save to the stamp, including the new roll at the end. All 37 pages fit at the seven sizes listed below. Tests cover the lines people say during rides, the reason on each card and the moving parts of the pictures.
+
+- With reduced motion the pictures hold still and dialogue is all there from the start.
+- Not tested: whether playtesters like it better, how the mumbled voices sound, real phones, Safari and Firefox.
+
+## 3.0.2: everybody gets their own lettering
+
+Checked December 30, 2026 in headless Chromium. Six bundled fonts, one per speaker in the story. All 37 pages still fit at the seven sizes listed below, and the easy-to-read font setting replaces all six.
+
+## 3.0.1: June gets older, and everybody talks like themselves
+
+Checked December 30, 2026 in headless Chromium. Captions and dialogue only, plus pages that shrink the picture when the words need more room. All 37 story pages fit without overflow at 1280x800, 1440x900, 1024x768, 844x390 and 667x375, and without sideways overflow at 390x844 and 375x667. The story was played through again from an empty save.
+
+## 3.0.0: The Long Way Home, a story in twelve pages
+
+Checked December 30, 2026 in headless Chromium on Linux at 1280x800, 844x390 and 390x844.
+
+- The whole story was played from an empty save to the paw stamp at all three sizes, with a known answer drawn on each of the 12 rides. Every page has at least two known answers, and page 12 has all four bakery/barber and pigeon/bus combinations. `tests/story.test.mjs` rides them all and also checks that no page solves itself.
+- Also checked: leaving and coming back keeps drawings, erased scribbles and the start delay; hints in three steps; scrubbing back shuts the curtain and un-presses the button; reduced motion skips the moving line; hard pages roll back after a miss with no comic words; story saves stay out of My Notebook; a copied page keeps its scenery.
+- Known answers were placed by script, so nobody has tested how hard the rides feel by hand. Not tested: a real phone, Safari, Firefox, and how anything sounds.
+- Share links and exported course codes of a copied story page do not carry the painted scenery.
+
 ## 2.18.0: fix it right here, gentle hints, music notes
 
 After a ride goes wrong, a button takes the player to the spot with the rider waiting just before it, and Play carries on from there. It covers crashes, falling off the end, getting stuck and going nowhere new for 3.5 seconds.

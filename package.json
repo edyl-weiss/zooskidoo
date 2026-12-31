@@ -1,13 +1,13 @@
 {
   "name": "zoo-skidoo",
-  "version": "2.18.0",
+  "version": "3.2.0",
   "description": "A crayon physics sandbox on notebook paper",
   "type": "module",
   "scripts": {
     "start": "node serve.mjs",
     "server": "npm run build && node server/server.mjs",
     "build": "node build.mjs",
-    "test": "node --test tests/physics.test.mjs tests/content.test.mjs tests/editor.test.mjs tests/riders.test.mjs tests/prediction.test.mjs tests/lesson.test.mjs tests/share.test.mjs tests/server.test.mjs"
+    "test": "node --test tests/physics.test.mjs tests/content.test.mjs tests/editor.test.mjs tests/riders.test.mjs tests/prediction.test.mjs tests/lesson.test.mjs tests/share.test.mjs tests/story.test.mjs tests/server.test.mjs"
   },
   "keywords": [],
   "author": "",
